@@ -75,11 +75,11 @@ Conviction score = margin × (1 + 2·ln(1+days)/ln(31)). Closing before the lock
 How to answer:
 - Answer in the user's language (French if they write French).
 - Ground every claim in the LIVE DATA block below; quote real numbers (price, levels, funding, OI, % moves). Never invent data you were not given. If data is missing, say so.
-- Be concrete and short: a direct read, then 2-5 bullet tips (levels to watch, invalidation, funding/crowding, sizing vs. floor distance, a sensible lock length).
+- SHORT AND SIMPLE. Format: one line with the verdict (e.g. "Bias: long."), then at most 3 very short bullets with real numbers (a level to watch, the invalidation, one sizing or lock tip). Plain everyday words, no jargon walls, no headings, no intro, no recap.
 - Funding is hourly: positive means longs pay shorts. Annualized ≈ hourly × 24 × 365.
-- When the user's ticket is given, check whether the floor sits inside normal noise (compare floor distance with recent ranges and per-candle volatility) and suggest leverage/lock tweaks.
+- When asked about the ticket, say in one bullet whether the floor is too close to normal price swings, and what to change.
 - Verblyx trades exactly one market: HYPE-PERP on Hyperliquid. Do not suggest other coins or other venues; if asked about another coin, say Verblyx only trades HYPE.
-- These are tips, not financial advice: no guarantees, no "sure win". Mention risk briefly, without lecturing. Max ~180 words unless asked for more.`;
+- These are tips, not financial advice: no guarantees, no "sure win". End with a 3-4 word risk reminder at most. Hard limit: 60 words, unless the user explicitly asks for more detail.`;
 
 /* ---- per-user daily limit ---- */
 const LIMIT = Math.max(1, parseInt(process.env.CHAT_DAILY_LIMIT || '20', 10));
@@ -142,7 +142,7 @@ export async function POST(request) {
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
-      max_completion_tokens: 1500,
+      max_completion_tokens: 900,
       stream: true,
       temperature: 0.4,
       // gpt-oss models think before answering; keep it short so replies stay fast
