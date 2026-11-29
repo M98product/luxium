@@ -594,6 +594,13 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
 .kstep h3{font-size:32px;margin:6px 0 2px}
 .sig{stroke-dasharray:220;stroke-dashoffset:220;animation:sig 3s ease-in-out infinite}@keyframes sig{60%,100%{stroke-dashoffset:0}}
 .sk-end h2{font-size:clamp(56px,8vw,128px)}
+
+.chip .tile,.chip .tile.tl-hype{background:none;box-shadow:none;border-radius:50%;overflow:visible}
+.chip .tile svg,.chip .tile.tl-hype svg{width:100%;height:100%;filter:drop-shadow(0 0 .12em rgba(151,224,236,.45))}
+.say .mini{height:auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;vertical-align:baseline;font-family:var(--serif);font-style:italic;font-size:1em;font-weight:400;letter-spacing:0;text-transform:none;color:#97e0ec;gap:.25em}
+.say .mini.dn{color:#e3876a}.say .mini{white-space:nowrap}.say .mini.fl{color:#e3876a}
+.say .mini .livedot{width:.22em;height:.22em;background:#97e0ec}
+.fcard h3 i svg{width:17px;height:17px}
 @media(prefers-reduced-motion:reduce){.say .w,.chip,.pill,.dcard.new,.sky .haze{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -608,7 +615,7 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
   <nav id="nav"><a href="#terminal" data-v="terminal">Trade</a><a href="#docs" data-v="docs">Docs</a><a href="#home" data-v="home">Stats</a><span class="vr" aria-hidden="true"></span><a href="#terminal" data-v="terminal">HYPE-PERP</a></nav>
   <span class="sp"></span>
   <span class="lbl ws off ca" id="wsStat"><span class="pdot"></span><span id="wsTxt">Connecting</span></span>
-  <span class="soc"><a href="https://x.com/verblyx" aria-label="X"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"/></svg></a><a href="https://github.com" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg></a></span>
+  <span class="soc"><a href="https://x.com/verblyx" aria-label="X"><svg viewBox="0 0 24 24" width="19" height="19"><path fill="currentColor" d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.36 5.77L17.75 3Zm-1.08 16.17h1.7L7.4 4.74H5.58l11.09 14.43Z"/></svg></a></span>
   <span class="pill ca">CA soon</span>
   <button class="btn" id="connect">Connect wallet</button>
 </div></header>
@@ -647,10 +654,10 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
       <p class="say" id="s1">
         <span class="w" id="greet">Happy day!</span><span class="gap"></span>
         <span class="w">It's</span>
-        <span class="chip"><span class="tile"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#f4e6cf" stroke="#d9ccb4" stroke-width="2"/><g stroke="#3b96ac" stroke-width="2" stroke-linecap="round"><path d="M20 6v3M20 31v3M6 20h3M31 20h3"/></g><path id="hand-h" d="M20 20 L20 12" stroke="#071a1d" stroke-width="3" stroke-linecap="round"/><path id="hand-m" d="M20 20 L27 20" stroke="#071a1d" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="2" fill="#071a1d"/></svg></span></span>
+        <span class="chip"><span class="tile"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#f4e6cf" stroke-width="2.2"/><g stroke="#97e0ec" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M20 7.5v2M20 30.5v2M7.5 20h2M30.5 20h2"/></g><path id="hand-h" d="M20 20 L20 12" stroke="#f4e6cf" stroke-width="3" stroke-linecap="round"/><path id="hand-m" d="M20 20 L27 20" stroke="#97e0ec" stroke-width="2.2" stroke-linecap="round"/><circle cx="20" cy="20" r="2.2" fill="#97e0ec"/></svg></span></span>
         <span class="w num" id="clockW">9:41 PM</span>
         <span class="w">and</span>
-        <span class="chip" tabindex="0"><span class="tile tl-hype"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#071a1d"/><path d="M11 25c3-9 6-9 9-4s6 5 9-4" fill="none" stroke="#97e0ec" stroke-width="3" stroke-linecap="round"/></svg></span>
+        <span class="chip" tabindex="0"><span class="tile tl-hype"><svg viewBox="0 0 40 40"><path d="M11 25c3-9 6-9 9-4s6 5 9-4" fill="none" stroke="#97e0ec" stroke-width="3" stroke-linecap="round"/></svg></span>
           <span class="pop"><span class="h4">HYPE-PERP on Hyperliquid · live</span><b class="num" id="popPx">…</b> <span class="num" id="popCh"></span><svg class="spark" id="popSpark" viewBox="0 0 300 70" preserveAspectRatio="none"></svg><span class="row" style="margin-top:8px"><span>Funding / h</span><b class="num" id="popF">…</b></span><span class="row"><span>Open interest</span><b class="num" id="popOi">…</b></span><span class="row"><span>Volume 24h</span><b class="num" id="popV">…</b></span></span></span>
         <span class="w">HYPE</span>
         <span class="w">is</span>
@@ -658,7 +665,7 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
         <span class="chip"><span class="mini num" id="skCh">+0.0%</span></span><span class="gap"></span>
         
         <span class="w">Your</span>
-        <span class="chip" tabindex="0"><span class="mini"><span class="bar"></span><span>Verblyx AI<small>HYPE · now</small></span></span>
+        <span class="chip" tabindex="0"><span class="mini ai"><span class="livedot"></span>Verblyx AI</span>
           <span class="pop"><span class="h4">What an AI read looks like</span><code>Bias: long.
 — Above the 15m EMA21.
 — Invalidation: last swing low.
@@ -673,10 +680,9 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
       <div class="split">
         <p class="say left" id="s2">
           <span class="w">Pick</span> <span class="w">a</span> <em class="w">side</em> <span class="w">on</span>
-          <span class="chip"><span class="tile tl-hype"><svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="9" fill="#071a1d"/><path d="M11 25c3-9 6-9 9-4s6 5 9-4" fill="none" stroke="#97e0ec" stroke-width="3" stroke-linecap="round"/></svg></span></span>
+          <span class="chip"><span class="tile tl-hype"><svg viewBox="0 0 40 40"><path d="M11 25c3-9 6-9 9-4s6 5 9-4" fill="none" stroke="#97e0ec" stroke-width="3" stroke-linecap="round"/></svg></span></span>
           <span class="w">HYPE.</span><span class="gap"></span>
           <span class="w">Set</span>
-          <span class="chip"><span class="mini"><span class="bar" style="background:#e3876a"></span><span>5× · $100<small>floor set</small></span></span></span>
           <span class="w">a</span> <em class="w">floor.</em><span class="gap"></span>
           <span class="w">Lock</span> <em class="w">it.</em>
         </p>
@@ -713,17 +719,17 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
     <div class="stage">
       <div class="cards-head">Safe <span>by design.</span></div>
       <div class="rail" id="rail">
-        <article class="fcard dark"><h3><i>⌁</i>Hard floor</h3><p>Max loss = your budget.</p>
+        <article class="fcard dark"><h3><i><svg viewBox="0 0 24 24"><path d="M3 15c3-5 5-6 8-3s5 2 10-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 20h18" stroke="#e3876a" stroke-width="2" stroke-dasharray="3 3"/></svg></i>Hard floor</h3><p>Max loss = your budget.</p>
           <div class="art"><svg viewBox="0 0 260 120" style="width:100%"><path d="M0 70 C30 60 50 80 80 62 S130 40 160 50 S210 30 260 20" fill="none" stroke="#97e0ec" stroke-width="3"/><path d="M0 98 H260" stroke="#e3876a" stroke-width="2" stroke-dasharray="5 5"/><text x="4" y="115" font-size="12" fill="#e3876a" font-family="IBM Plex Mono,monospace">floor · max loss = budget</text></svg></div></article>
-        <article class="fcard"><h3><i>⌛</i>Conviction lock</h3><p>1–30 days. Hold longer, score higher.</p>
+        <article class="fcard"><h3><i><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="16" r="1.6" fill="currentColor"/></svg></i>Conviction lock</h3><p>1–30 days. Hold longer, score higher.</p>
           <div class="art"><div class="mbars"><div><span>1d</span><i style="width:47%"></i><b id="m1">1.40×</b></div><div><span>7d</span><i style="width:74%"></i><b id="m7">2.21×</b></div><div><span>30d</span><i style="width:100%"></i><b id="m30">3.00×</b></div></div></div></article>
-        <article class="fcard"><h3><i>◎</i>Doubt fee</h3><p>Fold early, pay the holders.</p>
+        <article class="fcard"><h3><i><svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c-1-1.3-2.6-2-4.5-2-2.5 0-4 1.3-4 3s1.6 2.6 4 3 4 1.4 4 3.2-1.7 3-4.2 3c-2 0-3.6-.8-4.6-2.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>Doubt fee</h3><p>Fold early, pay the holders.</p>
           <div class="art"><div class="dcard" style="background:#e9f3f4"><div class="top">HYPE <span class="badge b-short">FOLDED</span></div><p>Day 2 of 7 · doubt fee $5.71 paid to holders.</p></div></div></article>
-        <article class="fcard dark"><h3><i>⚿</i>Key can't withdraw</h3><p>Trades. Never withdraws.</p>
+        <article class="fcard dark"><h3><i><svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12h9M18 12v3M21 12v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i>Key can't withdraw</h3><p>Trades. Never withdraws.</p>
           <div class="art"><div class="dcard" style="background:#0f3037;color:#e9f6f7"><div class="lim"><span>Place order</span><b class="up">yes</b></div><div class="lim"><span>Cancel</span><b class="up">yes</b></div><div class="lim"><span>Withdraw</span><b class="dn">no</b></div><div class="lim"><span>Transfer</span><b class="dn">no</b></div></div></div></article>
-        <article class="fcard"><h3><i>✦</i>AI desk</h3><p>Live data behind every answer.</p>
+        <article class="fcard"><h3><i><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="currentColor"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" fill="currentColor" opacity=".6"/></svg></i>AI desk</h3><p>Live data behind every answer.</p>
           <div class="art"><div class="dcard" style="background:#e9f3f4"><div class="top">Verblyx AI <em>now</em></div><p>Bias: long. Watch the last swing low. 7-day lock fits.</p></div></div></article>
-        <article class="fcard dark"><h3><i>%</i>Fees in plain sight</h3><p>1% in · 1% out.</p>
+        <article class="fcard dark"><h3><i><svg viewBox="0 0 24 24"><path d="M6 18L18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></i>Fees in plain sight</h3><p>1% in · 1% out.</p>
           <div class="art"><div class="feebar"><div><i style="--h:100%"></i><span>open</span><b>$1</b></div><div><i style="--h:100%"></i><span>close</span><b>$1</b></div><div><i style="--h:10%" class="g"></i><span>order</span><b>0.1%</b></div></div></div></article>
       </div>
       <div class="dots" id="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -853,7 +859,7 @@ score      = margin × multiplier</pre>
     </div>
     <div class="fcol"><span class="lbl">Trade</span><a href="#terminal">HYPE-PERP terminal</a><a href="#home">Live stats</a></div>
     <div class="fcol"><span class="lbl">Mechanism</span><a href="#docs" data-s="d2">Conviction score</a><a href="#docs" data-s="d3">Doubt fee</a><a href="#docs" data-s="d4">Hard floor</a><a href="#docs" data-s="d7">AI desk</a></div>
-    <div class="fcol"><span class="lbl">Community</span><a href="https://x.com/verblyx">X / Twitter</a><a href="https://github.com">GitHub</a><span class="pill" style="justify-self:start;margin-top:6px">CA soon</span></div>
+    <div class="fcol"><span class="lbl">Community</span><a href="https://x.com/verblyx">X / Twitter</a><span class="pill" style="justify-self:start;margin-top:6px">CA soon</span></div>
   </div>
   <div class="giant rv" aria-hidden="true">verblyx</div>
   <div class="fbot lbl"><span>© 2026 Verblyx</span><span>Built on Hyperliquid · not investment advice</span><span class="num" id="clock2"></span></div>
