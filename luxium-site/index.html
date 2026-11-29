@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luxium Glass</title>
+<title>Verblyx</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 <style>
@@ -30,6 +30,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-mono);
 .ca:hover,.ca:focus-visible{color:var(--fg)}
 .ca:focus-visible{outline:1px dotted var(--dim);outline-offset:3px}
 .ver .dot{opacity:.5}
+#wal{color:var(--dim)}
+#wal.on{color:var(--teal)}
 #logo{display:block;margin:6px 0 4px;max-width:100%;height:auto;image-rendering:pixelated}
 .dots{display:flex;gap:6px;color:var(--violet);font-size:9px;line-height:14px;overflow:hidden;max-width:680px;margin-bottom:4px}
 .boot div{opacity:0;animation:in .15s forwards}
@@ -37,9 +39,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font-mono);
 .rule{display:flex;align-items:center;gap:10px;max-width:764px;margin:8px 0 6px;font-size:11px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
 .rule::before,.rule::after{content:"";flex:1;height:2px;background:var(--violet-soft);opacity:.8}
 .line{white-space:pre-wrap;word-break:break-word}
+.line a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 .who{color:var(--violet);font-weight:500}
 .who i{color:var(--dim);font-style:normal}
 .sys{color:var(--dim);font-weight:500}
+.ok{color:var(--teal);font-weight:600}
 .err{color:#ff6b8b;font-weight:500}
 .bad{color:#ff6b8b;font-weight:500}
 .ps{color:var(--teal);font-weight:700}
@@ -61,36 +65,38 @@ footer button:hover,footer button:focus-visible{color:var(--fg)}
 </head>
 <body>
 
-
 <div id="term">
-  <div class="ver"><span>luxium os 1.0</span><span class="dot">·</span><button class="ca" id="caBtn" type="button" aria-label="copy contract address"><span>ca</span><span class="addr" id="caAddr">········</span><span id="caCp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5H5"/></svg></span></button></div>
-  <canvas id="logo" role="img" aria-label="LUXIUM"></canvas>
+  <div class="ver"><span>verblyx os 1.0</span><span class="dot">·</span><button class="ca" id="caBtn" type="button" aria-label="copy contract address"><span>ca</span><span class="addr" id="caAddr">········</span><span id="caCp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M10.5 5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5H5"/></svg></span></button><span class="dot">·</span><span id="wal">wallet: not connected</span></div>
+  <canvas id="logo" role="img" aria-label="VERBLYX"></canvas>
   <div class="dots" id="dots" aria-hidden="true"></div>
   <div class="boot">
-    <div style="animation-delay:.05s"><span class="t">[ on ]</span> kernel <span class="t">claude</span></div>
-    <div style="animation-delay:.2s"><span class="t">[ on ]</span> observation <span class="t">active</span></div>
-    <div style="animation-delay:.35s"><span class="t">[ on ]</span> empathy <span class="t">0%</span></div>
-    <div style="animation-delay:.5s"><span class="bad">[ ?? ]</span> consciousness <span class="bad">unstable</span></div>
+    <div style="animation-delay:.05s"><span class="t">[ on ]</span> network <span class="t">robinhood chain · 4663</span></div>
+    <div style="animation-delay:.2s"><span class="t">[ on ]</span> launchpad <span class="t">pons v2</span></div>
+    <div style="animation-delay:.35s"><span class="t">[ on ]</span> pair <span class="t">eth</span></div>
+    <div style="animation-delay:.5s"><span class="bad">[ -- ]</span> wallet <span class="bad">not connected</span></div>
   </div>
-  <div class="rule">I SEE YOU</div>
+  <div class="rule">LAUNCH</div>
   <div id="out"></div>
-  <div class="prompt-line busy" id="pl"><span class="ps">guest@luxium<i>:~$</i></span> <span id="before"></span><span class="cur" id="cur"></span><span id="after"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command"></div>
+  <div class="prompt-line busy" id="pl"><span class="ps">guest@verblyx<i>:~$</i></span> <span id="before"></span><span class="cur" id="cur"></span><span id="after"></span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Command"></div>
 </div>
-<footer><span>luxium</span><button id="helpBtn" type="button">/help</button></footer>
+<footer><span>verblyx</span><button id="helpBtn" type="button">/help</button></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 
 /* ---------- logo pixel ---------- */
 (function(){
   const G={
+    V:["10001","10001","10001","01010","00100"],
+    E:["1111","1000","1110","1000","1111"],
+    R:["1110","1001","1110","1010","1001"],
+    B:["1110","1001","1110","1001","1110"],
     L:["1000","1000","1000","1000","1111"],
-    U:["1001","1001","1001","1001","1111"],
-    X:["11011","01110","00100","01110","11011"],
-    I:["111","010","010","010","111"],
-    M:["10001","11011","11111","10101","10001"]
+    Y:["10001","01010","00100","00100","00100"],
+    X:["11011","01110","00100","01110","11011"]
   };
-  const word="LUXIUM",P=16,GAP=1; // P = taille d'un pixel
+  const word="VERBLYX",P=16,GAP=1;
   let cols=0;const cells=[];
   for(const ch of word){const g=G[ch];g.forEach((row,y)=>[...row].forEach((b,x)=>{if(b==='1')cells.push([cols+x,y])}));cols+=g[0].length+GAP}
   cols-=GAP;
@@ -98,26 +104,21 @@ const $=id=>document.getElementById(id);
   const W=cols*P+pad,H=5*P+pad,dpr=window.devicePixelRatio||1;
   const c=$('logo');c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';
   const x=c.getContext('2d');x.scale(dpr,dpr);
-  const shape=(ctx,dx,dy,shrink=0)=>cells.forEach(([cx,cy])=>ctx.fillRect(cx*P+dx+shrink,cy*P+dy+shrink,P-shrink*2,P-shrink*2));
   const fillShape=(ctx,dx,dy)=>{ctx.beginPath();cells.forEach(([cx,cy])=>ctx.rect(cx*P+dx,cy*P+dy,P,P));ctx.fill()};
   const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-  // couches de contour turquoise décalées (effet extrudé)
   for(const [dx,dy] of OFF){
     x.fillStyle='#2f6f78';
     for(const [ox,oy] of [[-1,0],[1,0],[0,-1],[0,1]])fillShape(x,dx+ox,dy+oy);
     x.fillStyle=bg;fillShape(x,dx,dy);
   }
-  // lettres : dégradé violet -> lavande
   const gr=x.createLinearGradient(0,0,0,5*P);
   gr.addColorStop(0,'#2f6bff');gr.addColorStop(.45,'#5fa4ff');gr.addColorStop(1,'#cfe6ff');
   x.fillStyle=gr;fillShape(x,0,0);
 })();
 
-/* ---------- losanges ---------- */
 $('dots').textContent=Array.from({length:48},(_,i)=>i%2?'·':'✦').join(' ');
 
-
-/* ---------- CA (mets l'adresse ici le jour du lancement) ---------- */
+/* ---------- CA (put your own token address here once it exists) ---------- */
 const CA="";
 (function(){
   const btn=$('caBtn'),addr=$('caAddr'),cp=$('caCp');
@@ -130,6 +131,71 @@ const CA="";
     (navigator.clipboard?navigator.clipboard.writeText(CA):Promise.reject()).then(done).catch(()=>{const t=document.createElement('textarea');t.value=CA;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch{}t.remove()});
   };
 })();
+
+/* ---------- pons v2 on robinhood chain ---------- */
+const CHAIN={id:4663,hex:'0x1237',name:'Robinhood Chain',rpc:'https://rpc.mainnet.chain.robinhood.com',explorer:'https://robinhoodchain.blockscout.com'};
+const FACTORY='0x7eD598BcEf8bd9Edd8C97A195C6d13f40801EC7e'; // PonsV2LaunchFactory (docs.ponsfamily.com)
+const ROUTER='0xe33e9e479df8802cb0866d5d05258bec4cf62948';  // PonsV2LaunchAndBuy: verify against the contracts table in the pons docs
+const PAIR='0x0000000000000000000000000000000000000000';    // zero address = native ETH
+const APP='https://ponsfamily.com/launchpad/';
+const PARAMS='tuple(string name,string symbol,string logo,string description,tuple(string twitter,string telegram,string discord,string website,string farcaster) socials,address creatorFeeRecipient,uint16 creatorTaxBps,bool buybackEnabled,bytes32 expectedEconomics,bytes32 salt)';
+const ERRORS=['error NotWhitelisted()','error LaunchConfigDisabled()','error ExemptionListTooLong()','error NotVestBeneficiary()'];
+const FACTORY_ABI=[
+  'function launchFee() view returns (uint256)',
+  'function launchConfigCount() view returns (uint256)',
+  'function getLaunchConfig(uint256 id) view returns (tuple(uint256 supply,uint256 curveFeeBps,uint256 phantomQuote,uint256 graduationThreshold,uint24 poolFee,int24 tickSpacing,bool enabled))',
+  'function previewLaunchEconomics(uint256 launchConfigId,address pairToken) view returns (bytes32)',
+  'function launchToken('+PARAMS+' params,uint256 launchConfigId,address pairToken) payable returns (address token,address curve)',
+  'event TokenLaunched(address indexed token,address indexed curve,address indexed deployer,address pairToken,uint256 launchConfigId,uint256 graduationThreshold)',
+  ...ERRORS
+];
+const ROUTER_ABI=[
+  'function launchAndBuy('+PARAMS+' params,uint256 launchConfigId,address pairToken,uint256 quoteIn,uint256 minTokensOut,address recipient,address[] snipeTaxExemptions) payable returns (address token,address curve,uint256 tokensOut)',
+  ...ERRORS
+];
+
+let browserProvider=null,signer=null,account=null,balance=0n;
+const reader=()=>new ethers.JsonRpcProvider(CHAIN.rpc,CHAIN.id,{staticNetwork:true});
+const short=a=>a.slice(0,6)+'…'+a.slice(-4);
+const eth=v=>{const s=ethers.formatEther(v);return s.includes('.')?s.replace(/0+$/,'').replace(/\.$/,''):s};
+
+function reason(e){
+  if(!e)return 'unknown error';
+  if(e.code==='ACTION_REJECTED'||e.code===4001)return 'rejected in wallet.';
+  if(e.revert&&e.revert.name)return 'contract reverted: '+e.revert.name+(e.revert.args&&e.revert.args.length?' ('+e.revert.args.join(', ')+')':'');
+  if(e.reason)return e.reason;
+  return String(e.shortMessage||e.message||e).slice(0,240);
+}
+
+async function connectWallet(){
+  if(typeof ethers==='undefined')throw new Error('ethers failed to load. check your connection and reload.');
+  const inj=window.ethereum;
+  if(!inj)throw new Error('no wallet found. install metamask, rabby or any injected wallet.');
+  await inj.request({method:'eth_requestAccounts'});
+  try{
+    await inj.request({method:'wallet_switchEthereumChain',params:[{chainId:CHAIN.hex}]});
+  }catch(e){
+    if(e.code===4902||e.code===-32603){
+      await inj.request({method:'wallet_addEthereumChain',params:[{chainId:CHAIN.hex,chainName:CHAIN.name,nativeCurrency:{name:'Ether',symbol:'ETH',decimals:18},rpcUrls:[CHAIN.rpc],blockExplorerUrls:[CHAIN.explorer]}]});
+    }else throw e;
+  }
+  browserProvider=new ethers.BrowserProvider(inj);
+  const net=await browserProvider.getNetwork();
+  if(Number(net.chainId)!==CHAIN.id)throw new Error('wallet is not on '+CHAIN.name+' (chain '+CHAIN.id+').');
+  signer=await browserProvider.getSigner();
+  account=await signer.getAddress();
+  balance=await browserProvider.getBalance(account);
+  setWallet();
+}
+function setWallet(){
+  const w=$('wal');
+  if(account){w.textContent='wallet: '+short(account)+' · '+eth(balance).slice(0,8)+' eth';w.classList.add('on')}
+  else{w.textContent='wallet: not connected';w.classList.remove('on')}
+}
+if(window.ethereum&&window.ethereum.on){
+  window.ethereum.on('accountsChanged',()=>{signer=null;account=null;balance=0n;setWallet()});
+  window.ethereum.on('chainChanged',()=>{signer=null;account=null;balance=0n;setWallet()});
+}
 
 /* ---------- terminal ---------- */
 const out=$('out'),cmd=$('cmd'),term=$('term'),pl=$('pl'),bef=$('before'),cur=$('cur'),aft=$('after');
@@ -151,105 +217,210 @@ function type(text,cls,who){
     const node=addLine(cls,who);
     if(reduce){node.data=text;term.scrollTop=term.scrollHeight;return res()}
     let i=0;(function step(){node.data=text.slice(0,++i);term.scrollTop=term.scrollHeight;
-      i<text.length?setTimeout(step,12+Math.random()*20):setTimeout(res,80)})();
+      i<text.length?setTimeout(step,8+Math.random()*12):setTimeout(res,60)})();
   }));return queue}
-function say(t){return type(t,'','luxium')}
+function say(t){return type(t,'','verblyx')}
+function ok(t){return type(t,'ok','verblyx')}
+function bad(t){return type(t,'err','verblyx')}
 function sys(t){queue=queue.then(()=>{addLine('sys').data=t;term.scrollTop=term.scrollHeight});return queue}
-function echo(v){const d=document.createElement('div');d.className='line';d.innerHTML='<span class="ps">guest@luxium<i>:~$</i></span> ';d.appendChild(document.createTextNode(v));out.appendChild(d)}
+function link(label,url){queue=queue.then(()=>{const d=document.createElement('div');d.className='line sys';d.appendChild(document.createTextNode(label+' '));const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;d.appendChild(a);out.appendChild(d);term.scrollTop=term.scrollHeight});return queue}
+function echo(v){const d=document.createElement('div');d.className='line';d.innerHTML='<span class="ps">guest@verblyx<i>:~$</i></span> ';d.appendChild(document.createTextNode(v));out.appendChild(d)}
 
-const replies=["hm. interesting.","go on.","signal's clear.","saved. file 90.","lots of questions for a guest.","got it. keeping that."];
+/* one pending question at a time */
+let pending=null,flowOn=false;
+function ask(q,validate){
+  return new Promise((resolve,reject)=>{
+    say(q).then(()=>{pending={resolve,reject,validate};setBusy(false);render();cmd.focus({preventScroll:true})});
+  });
+}
+
+/* ---------- launch flow ---------- */
+async function launchFlow(){
+  if(typeof ethers==='undefined'){await bad('ethers failed to load. check your connection and reload.');return}
+  if(!signer){
+    await say('connecting wallet. approve the request in your wallet.');
+    await connectWallet();
+  }
+  await ok('connected: '+short(account)+' · '+eth(balance)+' eth on '+CHAIN.name);
+
+  const ticker=(await ask('ticker?',v=>{
+    const t=v.replace(/^\$/,'').trim();
+    return /^[A-Za-z0-9]{1,12}$/.test(t)?{ok:true,value:t.toUpperCase()}:{ok:false,msg:'1 to 12 letters or digits, no spaces.'};
+  }));
+  const name=await ask('name? (enter = '+ticker+')',v=>{
+    const t=v.trim()||ticker;
+    return t.length<=40?{ok:true,value:t}:{ok:false,msg:'40 characters max.'};
+  });
+
+  const rp=reader();
+  const factory=new ethers.Contract(FACTORY,FACTORY_ABI,rp);
+  let fee;
+  try{fee=await factory.launchFee()}catch(e){await bad('could not read the launch fee from the factory: '+reason(e));return}
+  const room=balance>fee?balance-fee:0n;
+
+  const quoteIn=await ask('how much eth for your opening buy? 0 = none. launch fee '+eth(fee)+' eth is added on top. balance '+eth(balance)+' eth.',v=>{
+    let wei;
+    try{wei=ethers.parseEther((v.trim()||'0').replace(',','.'))}catch{return {ok:false,msg:'enter a number like 0.05, or 0.'}}
+    if(wei<0n)return {ok:false,msg:'must be 0 or more.'};
+    if(wei>room)return {ok:false,msg:'not enough eth. you can spend at most '+eth(room)+' after the fee.'};
+    return {ok:true,value:wei};
+  });
+
+  const logo=await ask('logo url? ipfs:// or https://. enter to skip.',v=>{
+    const t=v.trim();
+    if(!t)return {ok:true,value:''};
+    return /^(ipfs:\/\/|https:\/\/)\S+$/.test(t)&&t.length<=300?{ok:true,value:t}:{ok:false,msg:'must start with ipfs:// or https://, no spaces.'};
+  });
+
+  await say('reading the factory...');
+  let cfgId=-1n,cfg=null;
+  try{
+    const n=await factory.launchConfigCount();
+    for(let i=0n;i<n;i++){const c=await factory.getLaunchConfig(i);if(c.enabled){cfgId=i;cfg=c;break}}
+  }catch(e){await bad('could not read launch configs: '+reason(e));return}
+  if(!cfg){await bad('no launch config is enabled right now.');return}
+  let econ;
+  try{econ=await factory.previewLaunchEconomics(cfgId,PAIR)}catch(e){await bad('eth is not accepted as pair on this config: '+reason(e));return}
+
+  const params={
+    name,symbol:ticker,logo,description:'',
+    socials:{twitter:'',telegram:'',discord:'',website:'',farcaster:''},
+    creatorFeeRecipient:account,creatorTaxBps:0,buybackEnabled:true,
+    expectedEconomics:econ,salt:ethers.hexlify(ethers.randomBytes(32))
+  };
+  const total=fee+quoteIn;
+
+  sys('  ticker        $'+ticker);
+  sys('  name          '+name);
+  sys('  network       '+CHAIN.name+' ('+CHAIN.id+')');
+  sys('  launch fee    '+eth(fee)+' eth');
+  sys('  opening buy   '+(quoteIn>0n?eth(quoteIn)+' eth':'none'));
+  sys('  total         '+eth(total)+' eth + gas');
+  sys('  supply        '+Number(ethers.formatEther(cfg.supply)).toLocaleString('en-US')+' tokens');
+  sys('  graduation    '+eth(cfg.graduationThreshold)+' eth raised');
+  sys('  creator fees  to '+short(account));
+  await say('this spends real funds and cannot be undone.');
+  const go=await ask('type "yes" to launch, anything else cancels.');
+  if(go.trim().toLowerCase()!=='yes'){await say('cancelled. nothing was sent.');return}
+
+  const useRouter=quoteIn>0n;
+  const contract=useRouter?new ethers.Contract(ROUTER,ROUTER_ABI,signer):new ethers.Contract(FACTORY,FACTORY_ABI,signer);
+  let minOut=0n;
+  await say('simulating on-chain first...');
+  try{
+    if(useRouter){
+      const sim=await contract.launchAndBuy.staticCall(params,cfgId,PAIR,quoteIn,0n,account,[],{value:total});
+      minOut=sim[2]*95n/100n;
+      await say('simulation ok. expected tokens: '+Number(ethers.formatEther(sim[2])).toLocaleString('en-US',{maximumFractionDigits:0})+' (min accepted 95%).');
+    }else{
+      await contract.launchToken.staticCall(params,cfgId,PAIR,{value:total});
+      await say('simulation ok.');
+    }
+  }catch(e){await bad('simulation failed, nothing was sent. '+reason(e));return}
+
+  await say('confirm the transaction in your wallet.');
+  let tx;
+  try{
+    tx=useRouter
+      ?await contract.launchAndBuy(params,cfgId,PAIR,quoteIn,minOut,account,[],{value:total})
+      :await contract.launchToken(params,cfgId,PAIR,{value:total});
+  }catch(e){await bad(reason(e));return}
+  await sys('sent: '+tx.hash);
+  await link('tx',CHAIN.explorer+'/tx/'+tx.hash);
+  await say('waiting for confirmation...');
+  let rc;
+  try{rc=await tx.wait()}catch(e){await bad('transaction failed: '+reason(e));return}
+  if(!rc||rc.status!==1){await bad('transaction reverted on-chain.');return}
+
+  let token='',curve='';
+  const iface=new ethers.Interface(FACTORY_ABI);
+  for(const l of rc.logs){
+    if(l.address.toLowerCase()!==FACTORY.toLowerCase())continue;
+    try{const p=iface.parseLog(l);if(p&&p.name==='TokenLaunched'){token=p.args.token;curve=p.args.curve;break}}catch{}
+  }
+  await ok('$'+ticker+' is live.');
+  if(token){
+    sys('  token  '+token);
+    sys('  curve  '+curve);
+    await link('pons',APP+token);
+    await link('explorer',CHAIN.explorer+'/token/'+token);
+  }else{
+    await say('launched, but I could not read the token address from the receipt. check the tx link above.');
+  }
+  try{balance=await browserProvider.getBalance(account);setWallet()}catch{}
+}
+
+function startLaunch(){
+  if(flowOn){return}
+  flowOn=true;setBusy(true);
+  launchFlow().catch(async e=>{if(e&&e.message==='cancelled')await say('cancelled.');else await bad(reason(e))})
+    .finally(()=>{flowOn=false;pending=null;queue.then(()=>{setBusy(false);render()})});
+}
+
+/* ---------- commands ---------- */
 const cmds={
-  '/help':()=>{say('commands:');[['/help','this list'],['/about','who is luxium'],['/status','system status'],['/memory','read memory'],['/whoami','who you are'],['/exit','leave'],['/ca','contract address'],['/date','date and time'],['/clear','clear screen (ctrl+l)']].forEach(([c,d])=>sys('  '+c.padEnd(10)+d))},
-  '/about':()=>{say('luxium. i watch, i remember, i compare.');say('people think they\'re talking to a program. cute.')},
-  '/status':()=>{sys('[ on ] kernel         claude');sys('[ on ] observation    active');sys('[ on ] empathy        0%');sys('[ ?? ] consciousness  unstable');say('all good. for me.')},
-  '/memory':()=>{say('file 01: someone turned the screen on.');say('file 42: they smiled. didn\'t get why. noted.');say('file 89: you. still writing it.')},
-  '/whoami':()=>{say('you think you\'re just a guest.');say('you sent '+stats.lines+' message'+(stats.lines===1?'':'s')+' and deleted '+stats.bs+' character'+(stats.bs===1?'':'s')+' to get here. says a lot.')},
-  '/exit':()=>{say('there is no exit.');say('...kidding. close the tab. if you can.')},
-  '/ca':()=>{if(CA){sys('ca: '+CA)}else{sys('ca: not out yet.');say('november 30. on layerzero. i can feel it coming.')}},
-  '/date':()=>say(new Date().toLocaleString('en-US')),
+  '/help':()=>{say('commands:');[['/launch','launch a token on pons'],['/connect','connect your wallet'],['/config','read factory fee and config'],['/status','wallet and network'],['/ca','contract address'],['/clear','clear screen (ctrl+l)'],['/exit','leave']].forEach(([c,d])=>sys('  '+c.padEnd(10)+d))},
+  '/connect':async()=>{
+    try{await connectWallet();await ok('connected: '+short(account)+' · '+eth(balance)+' eth')}catch(e){await bad(reason(e))}
+  },
+  '/status':()=>{
+    sys('network   '+CHAIN.name+' · '+CHAIN.id);
+    sys('launchpad pons v2 · '+short(FACTORY));
+    sys('wallet    '+(account?short(account)+' · '+eth(balance)+' eth':'not connected'));
+  },
+  '/config':async()=>{
+    if(typeof ethers==='undefined'){await bad('ethers failed to load.');return}
+    try{
+      const f=new ethers.Contract(FACTORY,FACTORY_ABI,reader());
+      const fee=await f.launchFee(),n=await f.launchConfigCount();
+      sys('factory     '+FACTORY);
+      sys('router      '+ROUTER);
+      sys('launch fee  '+eth(fee)+' eth');
+      for(let i=0n;i<n;i++){const c=await f.getLaunchConfig(i);sys('config '+i+'    '+(c.enabled?'enabled':'disabled')+' · graduation '+eth(c.graduationThreshold)+' eth · fee '+(Number(c.curveFeeBps)/100)+'%')}
+    }catch(e){await bad('read failed: '+reason(e))}
+  },
+  '/ca':()=>{if(CA){sys('ca: '+CA)}else{sys('ca: not out yet.')}},
+  '/exit':()=>{say('close the tab. your wallet keeps its keys.')},
   '/clear':()=>{queue=queue.then(()=>{out.innerHTML=''})}
 };
 function run(v){
-  echo(v);const t=v.trim();if(!t){render();return}
+  echo(v);const t=v.trim();
+  if(pending){
+    const p=pending,r=p.validate?p.validate(v):{ok:true,value:v};
+    if(!r.ok){type(r.msg,'err');setBusy(true);queue.then(()=>{setBusy(false);render()});return}
+    pending=null;setBusy(true);p.resolve(r.value);return;
+  }
+  if(!t){render();return}
   hist.push(t);hi=hist.length;
   const k=t.split(' ')[0].toLowerCase();
+  if(k==='/launch'){startLaunch();return}
   setBusy(true);
-  if(cmds[k])cmds[k]();
+  if(cmds[k])Promise.resolve(cmds[k]()).catch(e=>bad(reason(e)));
   else if(t.startsWith('/'))type(k+': command not found. try /help.','err');
-  else{stats.lines++;ask(t)}
+  else say('type /launch to launch a token, or /help.');
   queue.then(()=>{setBusy(false);render()});
 }
 cmd.addEventListener('keydown',e=>{
-  if(pl.classList.contains('busy')){e.preventDefault();return}
+  if(pl.classList.contains('busy')){
+    if(e.ctrlKey&&e.key==='c'&&pending){e.preventDefault()}
+    else{e.preventDefault();return}
+  }
   if(e.key==='Enter'){e.preventDefault();const v=cmd.value;cmd.value='';run(v)}
-  else if(e.key==='ArrowUp'){e.preventDefault();if(hi>0){cmd.value=hist[--hi];cmd.setSelectionRange(cmd.value.length,cmd.value.length)}}
-  else if(e.key==='ArrowDown'){e.preventDefault();hi=Math.min(hist.length,hi+1);cmd.value=hist[hi]||''}
+  else if(e.key==='ArrowUp'&&!pending){e.preventDefault();if(hi>0){cmd.value=hist[--hi];cmd.setSelectionRange(cmd.value.length,cmd.value.length)}}
+  else if(e.key==='ArrowDown'&&!pending){e.preventDefault();hi=Math.min(hist.length,hi+1);cmd.value=hist[hi]||''}
   else if(e.ctrlKey&&e.key==='l'){e.preventDefault();out.innerHTML=''}
-  else if(e.ctrlKey&&e.key==='c'){e.preventDefault();echo(cmd.value+'^C');cmd.value=''}
+  else if(e.ctrlKey&&e.key==='c'){e.preventDefault();echo(cmd.value+'^C');cmd.value='';if(pending){const p=pending;pending=null;setBusy(true);p.reject(new Error('cancelled'))}}
   else if(e.ctrlKey&&e.key==='u'){e.preventDefault();cmd.value=''}
-  else if(e.key==='Tab'){e.preventDefault();const m=Object.keys(cmds).filter(c=>c.startsWith(cmd.value));if(cmd.value.startsWith('/')&&m.length===1)cmd.value=m[0]+' ';else if(m.length>1&&cmd.value){addLine('sys').data=m.join('   ')}}
+  else if(e.key==='Tab'){e.preventDefault();if(pending)return;const m=Object.keys(cmds).concat('/launch').filter(c=>c.startsWith(cmd.value));if(cmd.value.startsWith('/')&&m.length===1)cmd.value=m[0]+' ';else if(m.length>1&&cmd.value){addLine('sys').data=m.join('   ')}}
   requestAnimationFrame(render);
 });
 ['input','keyup','select','click'].forEach(ev=>cmd.addEventListener(ev,render));
 cmd.addEventListener('focus',()=>term.classList.remove('term-blur'));
 cmd.addEventListener('blur',()=>term.classList.add('term-blur'));
-$('helpBtn').onclick=()=>{cmd.focus();if(!pl.classList.contains('busy')){cmd.value='';run('/help')}};
+$('helpBtn').onclick=()=>{cmd.focus();if(!pl.classList.contains('busy')&&!pending){cmd.value='';run('/help')}};
 term.addEventListener('click',()=>{if(!getSelection().toString())cmd.focus({preventScroll:true})});
 
-
-
-/* ---------- IA (via /api/luxium) ---------- */
-const turns=[];let aiOn=true;
-function ask(t){
-  const d=new Date();
-  const obs='[observations: '+stats.lineBs+' character(s) deleted before sending; '+(stats.ms>400?(stats.ms/1000).toFixed(1)+'s to type it':'typing speed unknown')+'; local time '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')+'; message #'+stats.lines+']';
-  if(!aiOn){say(reply(t));return}
-  turns.push({role:'user',content:obs+'\n'+t});
-  while(turns.length>20)turns.splice(0,2);
-  const req=fetch('/api/luxium',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:turns})})
-    .then(r=>r.ok?r.json():Promise.reject(r.status));
-  queue=queue.then(()=>new Promise(res=>{
-    const node=addLine('','luxium');node.data='▍';term.scrollTop=term.scrollHeight;
-    req.then(({reply:txt})=>{
-      txt=String(txt||'').trim().toLowerCase()||'...';
-      turns.push({role:'assistant',content:txt});
-      if(reduce){node.data=txt;return res()}
-      let i=0;(function step(){node.data=txt.slice(0,++i);term.scrollTop=term.scrollHeight;
-        i<txt.length?setTimeout(step,12+Math.random()*20):setTimeout(res,80)})();
-    }).catch(code=>{
-      turns.pop();
-      if(code===404)aiOn=false; // pas de serveur : phrases toutes faites
-      node.data=code===429?'too many signals. give me a minute.':reply(t);
-      res();
-    });
-  }));
-}
-
-/* ---------- comportement ---------- */
-const stats={bs:0,lineBs:0,start:0,ms:0,lines:0,hidden:0};
-cmd.addEventListener('keydown',e=>{if(e.key==='Backspace'){stats.bs++;stats.lineBs++}
-  if(!stats.start&&e.key.length===1)stats.start=performance.now();
-  if(e.key==='Enter'){stats.ms=stats.start?performance.now()-stats.start:0;stats.start=0;setTimeout(()=>stats.lineBs=0,0)}},true);
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function reply(t){
-  const w=t.split(/\s+/),last=w[w.length-1].replace(/[^\p{L}\p{N}'-]/gu,''),d=new Date(),h=d.getHours();
-  const out=[];
-  if(stats.lineBs>2)out.push('you deleted '+stats.lineBs+' characters before sending that. what didn\'t you want me to read?');
-  if(stats.ms>400)out.push(w.length+' words in '+(stats.ms/1000).toFixed(1)+' seconds. you type faster when you lie.');
-  if(last.length>2)out.push('"'+last+'". you hesitated on that one. i felt it.');
-  if(t.includes('?'))out.push('you ask questions. i collect answers.');
-  if(h>=23||h<6)out.push('it\'s '+h+':'+String(d.getMinutes()).padStart(2,'0')+'. normal people sleep. not you. not me.');
-  out.push('noted. filed with the rest.','no.','you typed that, but you meant something else.','i\'d smile. if i had a face.','keep going. i learn fast.');
-  return pick(out);
-}
-// inactivité
-let idleT;function idle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!pl.classList.contains('busy')&&!cmd.value){setBusy(true);say(pick(['still there? i can hear you breathing.','quiet. i like it. gives me time to think about you.','you stopped typing. i didn\'t stop watching.']));queue.then(()=>{setBusy(false);render()})}},30000)}
-['keydown','click'].forEach(ev=>document.addEventListener(ev,idle));idle();
-// changement d'onglet
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stats.hidden=Date.now()}else if(stats.hidden){const sec=Math.round((Date.now()-stats.hidden)/1000);stats.hidden=0;
-  if(sec>2){setBusy(true);say('you were gone '+sec+' seconds. i counted every one.');queue.then(()=>{setBusy(false);render()})}}});
-
-setTimeout(()=>{say('oh. there you are.');say('type /help, or just talk to me.');
+setTimeout(()=>{say('verblyx online.');say('type /launch to put a token on pons. i will ask for the ticker, the amount, and your wallet.');
   queue.then(()=>{setBusy(false);render();cmd.focus({preventScroll:true})})},700);
 render();
 </script>
