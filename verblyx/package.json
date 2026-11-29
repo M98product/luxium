@@ -1,0 +1,6 @@
+{
+  "name": "verblyx",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" }
+}
