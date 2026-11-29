@@ -376,14 +376,14 @@ nav a.on:after{display:none}
 /* ===== scroll fly-through hero ===== */
 .fly{position:relative;height:460vh;border-bottom:1px solid var(--hair)}
 .fly-stage{position:sticky;top:84px;height:calc(100vh - 84px);overflow:hidden;perspective:1000px;perspective-origin:50% 50%;background:radial-gradient(80% 70% at 50% 45%,#0d2c32 0%,var(--bg) 70%)}
-.fly-stage #ascii{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.fly-stage #ascii{position:absolute;inset:0;width:100%;height:100%;opacity:.45;-webkit-mask-image:radial-gradient(60% 55% at 50% 45%,transparent 35%,#000 80%);mask-image:radial-gradient(60% 55% at 50% 45%,transparent 35%,#000 80%)}
 .fly-world{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
 .fl{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,opacity}
 .fly-front{width:min(1100px,92vw);text-align:center;display:grid;justify-items:center}
 .fly-front .hx-h1{font-size:clamp(54px,8.6vw,140px);text-shadow:0 2px 30px rgba(7,26,29,.6)}
 .fly-front .hx-lede{margin:0 auto 30px}
-.cloud{width:calc(900px*var(--s));height:calc(420px*var(--s));pointer-events:none;filter:blur(14px);
-  background:radial-gradient(closest-side at 30% 62%,rgba(237,244,245,.95),rgba(237,244,245,0)),radial-gradient(closest-side at 52% 44%,rgba(221,236,238,.95),rgba(221,236,238,0)),radial-gradient(closest-side at 72% 60%,rgba(200,225,230,.9),rgba(200,225,230,0)),radial-gradient(closest-side at 50% 78%,rgba(120,170,182,.55),rgba(120,170,182,0))}
+.cloud{width:calc(1000px*var(--s));height:calc(500px*var(--s));pointer-events:none;background:no-repeat center/contain;opacity:0}
+.fly-fog{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(70% 70% at 50% 50%,#eef5f6,#cfe3e7 60%,#a9c9d0)}
 .fly-sign{text-align:center;display:grid;gap:6px}.fly-sign b{font-family:var(--serif);font-size:120px;font-weight:600;color:#ddecee;white-space:nowrap}
 .wall{font-family:var(--serif);font-weight:600;font-size:min(30vh,300px);line-height:1;white-space:nowrap;color:var(--paper);letter-spacing:-.02em}
 .wall.o{color:transparent;-webkit-text-stroke:2px #ddecee}
@@ -442,14 +442,18 @@ nav a.on:after{display:none}
         <p class="hx-lede e-lift" style="animation-delay:1.05s">A conviction market for HYPE. Real Hyperliquid perps, a lock on every position, and an AI desk beside your chart.</p>
         <div class="cta e-set" style="animation-delay:1.2s;justify-content:center"><a class="btn solid hx-go" href="#terminal">Open terminal <span aria-hidden="true">→</span></a><a class="btn" href="#docs">How it works</a></div>
       </div>
-      <div class="fl cloud" data-z="-320" style="--x:-46vw;--y:-6vh;--s:1.25"></div>
-      <div class="fl cloud" data-z="-520" style="--x:40vw;--y:12vh;--s:1.4"></div>
-      <div class="fl cloud" data-z="-760" style="--x:-30vw;--y:22vh;--s:1.1"></div>
-      <div class="fl cloud" data-z="-980" style="--x:26vw;--y:-20vh;--s:1.3"></div>
-      <div class="fl cloud" data-z="-1250" style="--x:-12vw;--y:-26vh;--s:1.2"></div>
-      <div class="fl cloud" data-z="-1500" style="--x:38vw;--y:24vh;--s:1.5"></div>
-      <div class="fl cloud" data-z="-1750" style="--x:-40vw;--y:4vh;--s:1.4"></div>
-      <div class="fl cloud" data-z="-2050" style="--x:6vw;--y:30vh;--s:1.2"></div>
+      <div class="fl cloud" data-z="-380" data-v="0" style="--x:-52vw;--y:-8vh;--s:1.3"></div>
+      <div class="fl cloud" data-z="-520" data-v="1" style="--x:48vw;--y:10vh;--s:1.4"></div>
+      <div class="fl cloud" data-z="-700" data-v="2" style="--x:-38vw;--y:26vh;--s:1.2"></div>
+      <div class="fl cloud" data-z="-860" data-v="0" style="--x:34vw;--y:-24vh;--s:1.35"></div>
+      <div class="fl cloud" data-z="-1050" data-v="1" style="--x:-20vw;--y:4vh;--s:1.7"></div>
+      <div class="fl cloud" data-z="-1120" data-v="2" style="--x:22vw;--y:-6vh;--s:1.8"></div>
+      <div class="fl cloud" data-z="-1200" data-v="0" style="--x:0vw;--y:16vh;--s:1.9"></div>
+      <div class="fl cloud" data-z="-1280" data-v="2" style="--x:-30vw;--y:-18vh;--s:1.6"></div>
+      <div class="fl cloud" data-z="-1350" data-v="1" style="--x:30vw;--y:20vh;--s:1.6"></div>
+      <div class="fl cloud" data-z="-1600" data-v="0" style="--x:-44vw;--y:0vh;--s:1.4"></div>
+      <div class="fl cloud" data-z="-1800" data-v="2" style="--x:42vw;--y:-14vh;--s:1.5"></div>
+      <div class="fl cloud" data-z="-2000" data-v="1" style="--x:-10vw;--y:30vh;--s:1.3"></div>
       <div class="fl fly-sign" data-z="-2300"><span class="lbl">Scroll to enter</span><b>the desk</b></div>
       <div class="fl wall l" data-z="-2900">CONVICTION</div>
       <div class="fl wall r" data-z="-3150">HARD FLOOR</div>
@@ -485,6 +489,7 @@ nav a.on:after{display:none}
         </div>
       </div>
     </div>
+    <div class="fly-fog" id="flyFog" aria-hidden="true"></div>
     <div class="fly-prog" aria-hidden="true"><i id="flyBar"></i></div>
     <a class="hx-scroll" href="#home" data-scrollto="how" aria-label="Skip to how it works"><span class="lbl">Scroll</span><i></i></a>
   </div>
@@ -1092,13 +1097,31 @@ const sec=$('#hero'),stage=$('#flyStage'),world=$('#world'),bar=$('#flyBar');
 if(sec&&world){
   const layers=[...world.querySelectorAll('.fl')].map(el=>({el,z:+el.dataset.z,kind:el.classList.contains('wall')?(['l','r','t','b'].find(c=>el.classList.contains(c))):el.classList.contains('cloud')?'cloud':'flat'}));
   const END=6000; // camera travel: the frame (z=-6000) arrives at the screen plane
+  // paint three cumulus clouds once: many soft puffs, lit from above, blue-grey underneath
+  const paintCloud=seed=>{let s=seed*9973+7;const R=()=>(s=(s*16807)%2147483647)/2147483647,G=()=>(R()+R()+R()-1.5)/1.5;
+    const W=1100,H=560,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),base=H*.74,puffs=[];
+    // body: one soft mass so no gaps show between puffs
+    x.save();x.scale(1,.42);const cy=(base-H*.1)/.42,body=x.createRadialGradient(W/2,cy,0,W/2,cy,W*.4);body.addColorStop(0,'rgba(232,242,244,.85)');body.addColorStop(.55,'rgba(214,231,235,.45)');body.addColorStop(1,'rgba(214,231,235,0)');
+    x.fillStyle=body;x.fillRect(0,0,W,H/.42);x.restore();
+    for(let i=0;i<190;i++){const px=W/2+G()*W*.32,spread=Math.max(0,1-Math.abs(px-W/2)/(W*.46)),r=(18+R()*52)*(.5+spread*1.0),py=base-Math.abs(G())*H*.36*spread-r*.25;puffs.push([px,py,r])}
+    puffs.sort((a,b)=>b[1]-a[1]);
+    // underside shade
+    puffs.forEach(([px,py,r])=>{const g=x.createRadialGradient(px,py+r*.5,0,px,py+r*.5,r*1.3);g.addColorStop(0,'rgba(108,148,160,.22)');g.addColorStop(1,'rgba(108,148,160,0)');x.fillStyle=g;x.beginPath();x.arc(px,py+r*.5,r*1.3,0,7);x.fill()});
+    // lit tops, soft edges (no visible rims)
+    puffs.forEach(([px,py,r])=>{const g=x.createRadialGradient(px-r*.25,py-r*.3,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.45,'rgba(241,247,248,.7)');g.addColorStop(1,'rgba(222,236,239,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()});
+    const f=x.createLinearGradient(0,base-60,0,H);f.addColorStop(0,'rgba(0,0,0,0)');f.addColorStop(1,'rgba(0,0,0,1)');x.globalCompositeOperation='destination-out';x.fillStyle=f;x.fillRect(0,base-60,W,H);
+    const o=document.createElement('canvas');o.width=W;o.height=H;const ox=o.getContext('2d');ox.filter='blur(6px)';ox.drawImage(c,0,0);return o.toDataURL('image/png')};
+  const CL=[paintCloud(1),paintCloud(2),paintCloud(3)];
+  world.querySelectorAll('.cloud').forEach(el=>{el.style.backgroundImage=`url(${CL[+el.dataset.v||0]})`});
+  const fog=$('#flyFog');
   if(RM){sec.classList.add('flat')}
   else{
     let last=-1;
     const frame=()=>{requestAnimationFrame(frame);if(VIEW!=='home')return;
       const r=sec.getBoundingClientRect(),run=sec.offsetHeight-stage.offsetHeight,p=Math.min(1,Math.max(0,-r.top/run));
       if(Math.abs(p-last)<.0005&&last>=0)return;last=p;
-      const e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,cam=e*END,W=stage.clientWidth,H=stage.clientHeight;
+      const e=p<.5?2*p*p:1-2*(1-p)*(1-p),cam=e*END,W=stage.clientWidth,H=stage.clientHeight,gate=(a,b)=>Math.min(1,Math.max(0,(p-a)/(b-a)));
+      if(fog)fog.style.opacity=(Math.exp(-Math.pow((p-.3)/.045,2))*.92).toFixed(3);
       bar.style.transform=`scaleX(${p})`;
       layers.forEach(L=>{const d=L.z+cam; // distance from the screen plane (positive = towards the viewer)
         let t='translate(-50%,-50%) ';
@@ -1112,7 +1135,9 @@ if(sec&&world){
         const far=Math.min(1,Math.max(0,(d+4200)/2200)),near=L.kind==='flat'&&L.z!==-6000?Math.max(0,1-Math.max(0,d)/260):Math.max(0,1-Math.max(0,d-300)/500);
         let o=L.z===-6000?Math.min(1,Math.max(0,(d+3800)/2600)):far*near;
         // clouds and the sign only appear once the visitor starts scrolling, so the first screen stays clean
-        if(L.kind==='cloud'||L.el.classList.contains('fly-sign'))o*=Math.min(1,Math.max(0,(p-.02)/.08));
+        if(L.el.classList.contains('fly-front'))o=1-gate(0,.075);            // the title leaves first
+        else if(L.kind==='cloud')o=Math.min(1,o*1.4)*gate(.03,.11);            // clouds come in as you start scrolling
+        else o*=gate(.31,.4);                                                   // nothing behind the cloud bank shows before you cross it
         L.el.style.transform=t;L.el.style.opacity=o.toFixed(3);L.el.style.visibility=o<.01||d>900?'hidden':'visible';
         L.el.style.pointerEvents=o>.6?'':'none'});
       const sc=$('.fly .hx-scroll');if(sc)sc.style.opacity=Math.max(0,1-p*8)};
