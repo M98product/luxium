@@ -664,6 +664,18 @@ body:not(.lwc) .tfrow{display:none}body:not(.lwc) #chart,body:not(.lwc) #chOv,bo
 ::-webkit-scrollbar-corner{background:transparent}
 ::-webkit-scrollbar-button{display:none;width:0;height:0}
 #tvw{cursor:auto}html.cur #tvw,html.cur #tvw *{cursor:auto!important}
+
+.wl-sub{margin:4px 0 10px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:rgba(244,230,207,.55)}
+.wl-list{display:grid;gap:8px;margin-bottom:18px}
+.wl{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid rgba(244,230,207,.16);border-radius:12px;background:rgba(244,230,207,.04);color:#f4e6cf;text-decoration:none;font:15px Onest,sans-serif;cursor:pointer;text-align:left;transition:border-color .2s,background .2s}
+.wl:hover{border-color:rgba(151,224,236,.6);background:rgba(151,224,236,.08)}
+.wl img,.wl-ph{width:32px;height:32px;border-radius:9px;flex:none;object-fit:contain}
+.wl-ph{display:grid;place-items:center;background:rgba(244,230,207,.1);font:600 15px Onest,sans-serif;color:#f4e6cf}
+.wl b{font-weight:500;flex:1}.wl em{font:11px var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:#97e0ec}
+.wl.off{opacity:.75}.wl.off em{color:rgba(244,230,207,.5)}
+.wl-none{font-size:14px;color:rgba(244,230,207,.6);padding:6px 2px}
+.wl-fine{margin:0;font-size:12px;color:rgba(244,230,207,.5)}
+.modal .in2{border-radius:18px;background:#071d21;border-color:rgba(244,230,207,.16)}
 @media(prefers-reduced-motion:reduce){.say .w,.chip,.pill,.dcard.new,.sky .haze{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1251,15 +1263,33 @@ const FEE_ADDR='0xa076b9446a2be5e4a6bca5cff5f56574c21e6fa1',BUILDER={b:FEE_ADDR,
 const feeParts=(margin,notional)=>{const auto=notional*BUILDER_RATE,top=Math.max(0,Math.ceil((margin*FEE_RATE-auto)*100)/100);return{auto,top,total:auto+top}};
 const pendingKey=()=>'feedue-'+(W.addr||'').toLowerCase();const pendingFee=()=>+load(pendingKey(),0)||0;
 const short=a=>a?a.slice(0,6)+'…'+a.slice(-4):'';
-const eth=()=>window.ethereum;
+/* wallet discovery: EIP-6963 lists every installed wallet; window.ethereum is the fallback */
+const WALLETS=new Map();let PROV=null;
+addEventListener('eip6963:announceProvider',e=>{const d=e.detail;if(d&&d.info&&d.provider){WALLETS.set(d.info.rdns||d.info.uuid,{id:d.info.rdns||d.info.uuid,name:d.info.name,icon:d.info.icon,provider:d.provider});if($('#modal').classList.contains('open')&&$('#mbody .wl'))walletPicker(true)}});
+dispatchEvent(new Event('eip6963:requestProvider'));
+function legacyName(p){return p.isRabby?'Rabby':p.isOkxWallet||p.isOKExWallet?'OKX Wallet':p.isCoinbaseWallet?'Coinbase Wallet':p.isPhantom?'Phantom':p.isBraveWallet?'Brave Wallet':p.isTrust||p.isTrustWallet?'Trust Wallet':p.isRainbow?'Rainbow':p.isMetaMask?'MetaMask':'Browser wallet'}
+function walletList(){const l=[...WALLETS.values()];if(!l.length&&window.ethereum)l.push({id:'injected',name:legacyName(window.ethereum),icon:'',provider:window.ethereum});return l}
+const eth=()=>PROV||(()=>{const id=load('walletId',null),w=id&&WALLETS.get(id);return w?w.provider:null})()||window.ethereum;
+const KNOWN=[['MetaMask','io.metamask','https://metamask.io/download/'],['Rabby','io.rabby','https://rabby.io/'],['Coinbase Wallet','com.coinbase.wallet','https://www.coinbase.com/wallet/downloads'],['OKX Wallet','com.okex.wallet','https://web3.okx.com/download'],['Phantom','app.phantom','https://phantom.com/download'],['Rainbow','me.rainbow','https://rainbow.me/download'],['Trust Wallet','com.trustwallet.app','https://trustwallet.com/download']];
+const hooked=new WeakSet();
+function hookProvider(p){if(!p||!p.on||hooked.has(p))return;hooked.add(p);
+  p.on('accountsChanged',a=>{if(p!==eth())return;W.addr=a&&a[0]||null;W.acct=null;W.builderOk=false;loadAgent();renderWallet();renderTicket();refreshAccount()});
+  p.on('chainChanged',c=>{if(p===eth())W.chain=c})}
+function walletPicker(refresh){const list=walletList(),have=new Set(list.map(w=>(w.id||'').toLowerCase())),names=new Set(list.map(w=>w.name.toLowerCase()));
+  const ic=w=>w.icon?`<img src="${esc(w.icon)}" alt="">`:`<span class="wl-ph">${esc(w.name[0])}</span>`;
+  const det=list.map((w,i)=>`<button class="wl" data-i="${i}" type="button">${ic(w)}<b>${esc(w.name)}</b><em>Detected</em></button>`).join('');
+  const other=KNOWN.filter(([n,r])=>!have.has(r)&&!names.has(n.toLowerCase())).map(([n,,u])=>`<a class="wl off" href="${u}" target="_blank" rel="noopener"><span class="wl-ph">${esc(n[0])}</span><b>${esc(n)}</b><em>Install ↗</em></a>`).join('');
+  const html=`<p class="wl-sub">${list.length?'Wallets found in this browser':'No wallet found in this browser'}</p><div class="wl-list">${det||'<div class="wl-none">Install one below, then reload this page.</div>'}</div>${other?`<p class="wl-sub">Other wallets</p><div class="wl-list">${other}</div>`:''}<p class="wl-fine">Verblyx never sees your keys. You sign in your wallet.</p>`;
+  if(refresh){$('#mbody').innerHTML=html}else showModal('Connect a wallet',html,[['Cancel',closeM]]);
+  $$('#mbody .wl[data-i]').forEach(b=>b.onclick=()=>{const w=list[+b.dataset.i];closeM();useWallet(w)})}
+async function useWallet(w){PROV=w.provider;save('walletId',w.id);hookProvider(PROV);
+  try{const acc=await PROV.request({method:'eth_requestAccounts'});if(!acc||!acc.length)return;
+    W.addr=acc[0];W.chain=await PROV.request({method:'eth_chainId'});save('lastAddr',W.addr);loadAgent();renderWallet();renderTicket();await refreshAccount();toast(w.name+' connected · '+short(W.addr))}
+  catch(e){toast(e&&e.code===4001?'Connection cancelled':'Could not connect '+w.name)}}
 function loadAgent(){W.agent=null;if(!W.addr)return;const k=load('agent-'+W.addr.toLowerCase(),null);if(k){try{W.agent=new ethers.Wallet(k)}catch(e){}}}
-async function connectWallet(){
-  if(!eth()){showModal('No wallet found','Install a browser wallet such as <b>Rabby</b> or <b>MetaMask</b>, then reload this page.',[['Close',closeM]]);return}
-  try{const acc=await eth().request({method:'eth_requestAccounts'});if(!acc||!acc.length)return;
-    W.addr=acc[0];W.chain=await eth().request({method:'eth_chainId'});save('lastAddr',W.addr);loadAgent();renderWallet();renderTicket();await refreshAccount();toast('Wallet connected · '+short(W.addr))}
-  catch(e){toast(e&&e.code===4001?'Connection refused in the wallet':'Wallet error: '+(e.message||e))}}
-function disconnect(){W.addr=null;W.acct=null;W.agent=null;W.spot=0;W.builderOk=false;save('lastAddr',null);closeM();renderWallet();renderTicket()}
-if(eth()&&eth().on){eth().on('accountsChanged',a=>{W.addr=a&&a[0]||null;W.acct=null;W.builderOk=false;loadAgent();renderWallet();renderTicket();refreshAccount()});eth().on('chainChanged',c=>{W.chain=c})}
+function disconnect(){W.addr=null;W.acct=null;W.agent=null;W.spot=0;W.builderOk=false;PROV=null;save('lastAddr',null);save('walletId',null);closeM();renderWallet();renderTicket()}
+async function connectWallet(){dispatchEvent(new Event('eip6963:requestProvider'));const l=walletList();if(l.length===1&&!WALLETS.size){return useWallet(l[0])}walletPicker()}
+
 async function refreshAccount(){if(!W.addr)return;
   try{const [cs,sp,oo]=await Promise.all([info({type:'clearinghouseState',user:W.addr}),info({type:'spotClearinghouseState',user:W.addr}).catch(()=>null),info({type:'openOrders',user:W.addr}).catch(()=>[])]);
     W.acct=cs;W.orders=oo||[];const u=sp&&sp.balances&&sp.balances.find(b=>b.coin==='USDC');W.spot=u?+u.total:0;
@@ -1282,7 +1312,7 @@ function accountModal(){const ready=!!W.agent&&W.builderOk;
    <div><span>Open positions</span><span class="num">${positions().length}</span></div>
    <div><span>Trading</span><span class="num">${ready?'Enabled':'Not enabled'}</span></div>${pendingFee()>0?`<div><span>Verblyx fee due</span><span class="num">${usd(pendingFee())}</span></div>`:''}</div>
    <p class="small">Deposits and withdrawals happen on Hyperliquid. Spot USDC must be moved to Perps there before you can trade it.</p>`,
-   [[ready?'Done':'Enable trading',ready?closeM:enableTrading,true],['Deposit on Hyperliquid',()=>window.open('https://app.hyperliquid.xyz/portfolio','_blank')],['Disconnect',disconnect]])}
+   [[ready?'Done':'Enable trading',ready?closeM:enableTrading,true],['Deposit on Hyperliquid',()=>window.open('https://app.hyperliquid.xyz/portfolio','_blank')],['Switch wallet',()=>{closeM();walletPicker()}],['Disconnect',disconnect]])}
 
 /* modal helper */
 function showModal(title,html,btns){$('#mt').innerHTML=esc(title);$('#mbody').innerHTML=html;$('#mbtns').innerHTML='';
@@ -1578,7 +1608,7 @@ route();renderTicket();connect();
 loadMeta().then(()=>{loadCandles();renderTape()}).catch(()=>{setWs(false,'Hyperliquid unreachable');$('#mTable').innerHTML='<tbody><tr><td class="loading">Could not reach Hyperliquid. Retrying…</td></tr></tbody>';
  const re=setInterval(()=>loadMeta().then(()=>{clearInterval(re);loadCandles();renderTape()}).catch(()=>{}),5000)});
 // silent reconnect if the wallet already authorised this site
-if(eth()&&load('lastAddr',null))eth().request({method:'eth_accounts'}).then(a=>{if(a&&a[0]){W.addr=a[0];eth().request({method:'eth_chainId'}).then(c=>W.chain=c);loadAgent();renderWallet();renderTicket();refreshAccount()}}).catch(()=>{});
+setTimeout(()=>{const id=load('walletId',null);if(id&&WALLETS.get(id))PROV=WALLETS.get(id).provider;if(eth())hookProvider(eth());if(eth()&&load('lastAddr',null))eth().request({method:'eth_accounts'}).then(a=>{if(a&&a[0]){W.addr=a[0];eth().request({method:'eth_chainId'}).then(c=>W.chain=c);loadAgent();renderWallet();renderTicket();refreshAccount()}}).catch(()=>{});},350);
 }
 
 </script>
