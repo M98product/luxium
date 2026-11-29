@@ -1101,7 +1101,7 @@ const ch=$('#chart');
 /* TradingView Lightweight Charts v5 (Apache-2.0), fed by Hyperliquid candles, book and trades */
 let TV=null,TVc=null,TVv=null,TVfloor=null,TVkey='',TVn=0,TVI={};
 const IND_DEF=[['vol','Volume'],['ema21','EMA 21','#f4e6cf'],['ema50','EMA 50','#e3c27a'],['bb','Bollinger 20, 2','#3b96ac'],['vwap','VWAP','#c9a7f2'],['rsi','RSI 14','#97e0ec']];
-let IND=Object.assign({vol:1,ema21:1,ema50:0,bb:0,vwap:0,rsi:1},load('ind',{}));
+let IND=Object.assign({vol:0,ema21:0,ema50:0,bb:0,vwap:0,rsi:0},load('ind2',{}));
 let SHOW=Object.assign({book:1,bub:1},load('chartShow',{}));
 const tvT=t=>Math.floor(t/1000)-new Date(t).getTimezoneOffset()*60;
 const emaArr=(v,n)=>{const k=2/(n+1),o=[];let e;v.forEach((x,i)=>{e=i?x*k+e*(1-k):x;o.push(i>=n-1?e:null)});return o};
@@ -1189,7 +1189,7 @@ function tvWidget(){if(tvWidget.done)return;tvWidget.done=1;const box=$('#tvw');
   const sc=document.createElement('script');sc.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js';sc.async=true;
   sc.text=JSON.stringify({autosize:true,symbol:'HYPERLIQUID:HYPEUSDC.P',interval:'15',timezone:(Intl.DateTimeFormat().resolvedOptions().timeZone||'Etc/UTC'),theme:'dark',style:'1',locale:'en',
     backgroundColor:'#061a1d',gridColor:'rgba(244, 230, 207, 0.05)',allow_symbol_change:false,hide_side_toolbar:false,withdateranges:true,save_image:true,calendar:false,details:false,hotlist:false,
-    studies:['STD;Volume','STD;RSI'],support_host:'https://www.tradingview.com'});
+    studies:[],hide_volume:true,overrides:{'mainSeriesProperties.showCountdown':true,'scalesProperties.showSeriesLastValue':true},support_host:'https://www.tradingview.com'});
   sc.onerror=()=>lwcFallback();box.appendChild(sc);
   const t0=Date.now(),chk=setInterval(()=>{if(box.querySelector('iframe')){clearInterval(chk);$('#chLoad').style.display='none'}else if(Date.now()-t0>10000){clearInterval(chk);lwcFallback()}},300)}
 function lwcFallback(){if(USE_LWC)return;USE_LWC=true;const box=$('#tvw');if(box)box.remove();document.body.classList.add('lwc');chartDirty=true;drawChart()}
@@ -1197,7 +1197,7 @@ function renderIndMenu(){const m=$('#indMenu');m.innerHTML=IND_DEF.map(([id,n,co
   $('#bookBtn').classList.toggle('on',!!SHOW.book);$('#bubBtn').classList.toggle('on',!!SHOW.bub)}
 $('#indBtn').onclick=e=>{e.stopPropagation();$('#indMenu').classList.toggle('open')};
 document.addEventListener('click',e=>{if(!e.target.closest('.indwrap'))$('#indMenu').classList.remove('open')});
-$('#indMenu').onchange=e=>{const i=e.target.dataset.i;if(!i)return;IND[i]=e.target.checked?1:0;save('ind',IND);if(TV){tvBuild();TVI.__built=1;TVn=0;chartDirty=true;drawChart()}};
+$('#indMenu').onchange=e=>{const i=e.target.dataset.i;if(!i)return;IND[i]=e.target.checked?1:0;save('ind2',IND);if(TV){tvBuild();TVI.__built=1;TVn=0;chartDirty=true;drawChart()}};
 $('#bookBtn').onclick=()=>{SHOW.book=SHOW.book?0:1;save('chartShow',SHOW);renderIndMenu()};
 $('#bubBtn').onclick=()=>{SHOW.bub=SHOW.bub?0:1;save('chartShow',SHOW);renderIndMenu()};
 renderIndMenu();
