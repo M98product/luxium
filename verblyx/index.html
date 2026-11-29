@@ -623,7 +623,7 @@ h1,h2,h3,.brand,.say,.cards-head,.sk-hero h1,.kstep h3{font-weight:400}
 .ob-h,.ob-r{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:3px 20px;position:relative}
 .ob-h{color:rgba(244,230,207,.5);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-bottom:8px}
 .ob-h span:not(:first-of-type),.ob-r span:not(:first-of-type){text-align:right}
-.ob-r i{position:absolute;right:0;top:1px;bottom:1px;z-index:0}
+.ob-r i{position:absolute;right:0;top:1px;bottom:1px;z-index:0;transition:width .25s ease}
 .ob-r span{position:relative;z-index:1}
 .ob-r.a i{background:rgba(227,135,106,.3)}.ob .ob-r.a span:first-of-type{color:#e3876a}
 .ob-r.b i{background:rgba(151,224,236,.24)}.ob .ob-r.b span:first-of-type{color:#97e0ec}
@@ -650,8 +650,9 @@ body:not(.lwc) .tfrow{display:none}body:not(.lwc) #chart,body:not(.lwc) #chOv,bo
 .ob-r .dim{color:rgba(244,230,207,.45)}
 @media(max-width:1100px){.obside{flex-basis:220px;width:220px}}
 @media(max-width:900px){.chrow{flex-direction:column}.chrow .chart{min-height:420px}.obside{width:auto;flex-basis:auto;border-left:0;border-top:1px solid var(--hair);height:480px}}
-.ob-r.fl{animation:obfl .6s ease-out}.ob-r.a.fl{--fc:rgba(227,135,106,.45)}.ob-r.b.fl{--fc:rgba(151,224,236,.4)}
+.ob-r.flash{animation:obfl .6s ease-out}.ob-r.a.flash{--fc:rgba(227,135,106,.45)}.ob-r.b.flash{--fc:rgba(151,224,236,.4)}
 @keyframes obfl{from{background:var(--fc)}to{background:transparent}}
+.ob-tr{max-height:100%;overflow:hidden}
 .ob-live b{font-weight:400;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.say .w,.chip,.pill,.dcard.new,.sky .haze{transition:none!important;animation:none!important}}
 </style>
@@ -1176,16 +1177,36 @@ function drawOv(){if(!TV||!TVc)return;const dpr=Math.min(2,devicePixelRatio||1),
   ovx.restore()}
 let OBTAB='book',bookAt=0;
 setInterval(async()=>{if(VIEW!=='terminal'||document.hidden)return;if(Date.now()-bookAt<1500)return;try{const d=await info({type:'l2Book',coin:st.m});if(d&&d.levels){BOOK={bids:d.levels[0].map(l=>[+l.px,+l.sz,+l.n]),asks:d.levels[1].map(l=>[+l.px,+l.sz,+l.n]),t:d.time||Date.now()};renderSide()}}catch(e){}},1000);
-function renderSide(force){const el=$('#obBody');if(!el||VIEW!=='terminal')return;const now=Date.now();if(!force&&now-(renderSide.t||0)<100){clearTimeout(renderSide.q);renderSide.q=setTimeout(()=>renderSide(true),110);return}renderSide.t=now;const stamp=$('#obStamp');if(stamp&&BOOK)stamp.textContent=new Date(BOOK.t||now).toLocaleTimeString('en-GB',{hour12:false});
-  if(OBTAB==='trades'){const T=TRADES.slice(-40).reverse();if(!T.length){el.innerHTML='<div class="empty">Waiting for trades…</div>';return}
-    const seen=renderSide.lastT||0;renderSide.lastT=T[0].t;el.innerHTML=`<div class="ob"><div class="ob-h"><span>Price</span><span>Size</span><span>Time</span></div>${T.map(t=>`<div class="ob-r ${t.b?'b':'a'}${t.t>seen&&seen?' fl':''}"><span class="num">${px(t.p)}</span><span class="num">${t.s.toLocaleString('en-US',{maximumFractionDigits:2})}</span><span class="num dim">${new Date(t.t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false})}</span></div>`).join('')}</div>`;return}
-  if(!BOOK){el.innerHTML='<div class="empty">Loading the Hyperliquid book…</div>';return}
-  const N=Math.max(6,Math.min(14,Math.floor(((el.clientHeight||520)-80)/40)));
-  const A=BOOK.asks.slice(0,N),B=BOOK.bids.slice(0,N);let ca=0,cb=0;const cumA=A.map(l=>ca+=l[1]),cumB=B.map(l=>cb+=l[1]),mx=Math.max(ca,cb)||1;
-  const prev=renderSide.prev||{},nxt={};const row=(l,c,side)=>{const k=side+l[0];nxt[k]=l[1];const ch=prev[k]!==undefined&&prev[k]!==l[1];return `<div class="ob-r ${side}${ch?' fl':''}"><i style="width:${(c/mx*100).toFixed(1)}%"></i><span class="num">${px(l[0])}</span><span class="num">${l[1].toLocaleString('en-US',{maximumFractionDigits:2})}</span><span class="num">${usd(l[0]*c)}</span></div>`};
-  const sp=A.length&&B.length?A[0][0]-B[0][0]:0;
-  el.innerHTML=`<div class="ob"><div class="ob-h"><span>Price</span><span>Size</span><span>Total</span></div><div class="ob-asks">${A.map((l,i)=>row(l,cumA[i],'a')).reverse().join('')}</div><div class="ob-mid"><b class="num">${B.length&&A.length?px((A[0][0]+B[0][0])/2):'—'}</b><span>spread ${(sp/(B[0]?B[0][0]:1)*100).toFixed(3)}%</span></div><div class="ob-bids">${B.map((l,i)=>row(l,cumB[i],'b')).join('')}</div></div>`;renderSide.prev=nxt}
-$$('.ob-tabs button').forEach(b=>b.onclick=()=>{OBTAB=b.dataset.ob;$$('.ob-tabs button').forEach(x=>x.classList.toggle('on',x===b));renderSide(true)});
+function obFmtSz(v){return v>=1000?v.toLocaleString('en-US',{maximumFractionDigits:0}):v.toLocaleString('en-US',{maximumFractionDigits:2})}
+const tFmt=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+function obBuild(){const el=$('#obBody');if(!el)return null;const N=Math.max(6,Math.min(14,Math.floor(((el.clientHeight||520)-90)/38)));
+  if(OBTAB==='book'){if(el.dataset.mode==='book'&&+el.dataset.n===N)return el;el.dataset.mode='book';el.dataset.n=N;
+    const r=side=>`<div class="ob-r ${side}"><i></i><span class="num">—</span><span class="num"></span><span class="num"></span></div>`;
+    el.innerHTML=`<div class="ob"><div class="ob-h"><span>Price</span><span>Size</span><span>Total</span></div><div class="ob-asks">${r('a').repeat(N)}</div><div class="ob-mid"><b class="num">—</b><span></span></div><div class="ob-bids">${r('b').repeat(N)}</div></div>`;return el}
+  if(el.dataset.mode==='trades')return el;el.dataset.mode='trades';el.dataset.last='0';
+  el.innerHTML='<div class="ob"><div class="ob-h"><span>Price</span><span>Size</span><span>Time</span></div><div class="ob-tr"></div></div>';return el}
+function renderSide(force){if(VIEW!=='terminal')return;const now=Date.now();
+  if(!force&&now-(renderSide.t||0)<200){if(!renderSide.q)renderSide.q=setTimeout(()=>{renderSide.q=0;renderSide(true)},200);return}
+  renderSide.t=now;const el=obBuild();if(!el)return;
+  const stamp=$('#obStamp');if(stamp)stamp.textContent=tFmt(OBTAB==='book'&&BOOK&&BOOK.t?BOOK.t:now);
+  if(OBTAB==='trades'){const box=el.querySelector('.ob-tr'),last=+el.dataset.last||0,T=TRADES.filter(t=>t.t>=last);
+    if(!TRADES.length){box.innerHTML='<div class="empty">Waiting for trades…</div>';return}
+    if(box.querySelector('.empty'))box.innerHTML='';
+    const fresh=last?TRADES.filter(t=>t.t>last||(t.t===last&&!t._shown)):TRADES.slice(-40);
+    fresh.forEach(t=>{t._shown=1;const d=document.createElement('div');d.className='ob-r '+(t.b?'b':'a')+(last?' flash':'');
+      d.innerHTML=`<span class="num">${px(t.p)}</span><span class="num">${obFmtSz(t.s)}</span><span class="num dim">${tFmt(t.t)}</span>`;box.prepend(d)});
+    while(box.children.length>40)box.lastChild.remove();
+    el.dataset.last=TRADES[TRADES.length-1].t;return}
+  if(!BOOK)return;const N=+el.dataset.n,A=BOOK.asks.slice(0,N),B=BOOK.bids.slice(0,N);let ca=0,cb=0;const cumA=A.map(l=>ca+=l[1]),cumB=B.map(l=>cb+=l[1]),mx=Math.max(ca,cb)||1;
+  const fill=(rows,L,cum,rev)=>{rows.forEach((r,j)=>{const i=rev?N-1-j:j,l=L[i],sp=r.children;
+      if(!l){sp[0].style.width='0';sp[1].textContent='';sp[2].textContent='';sp[3].textContent='';return}
+      const old=+r.dataset.s||0;sp[0].style.width=(cum[i]/mx*100).toFixed(1)+'%';sp[1].textContent=px(l[0]);sp[2].textContent=obFmtSz(l[1]);sp[3].textContent=usd(l[0]*cum[i]);
+      if(old&&r.dataset.p===String(l[0])&&Math.abs(l[1]-old)/old>.25){r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')}
+      r.dataset.s=l[1];r.dataset.p=l[0]})};
+  fill([...el.querySelectorAll('.ob-asks .ob-r')],A,cumA,true);fill([...el.querySelectorAll('.ob-bids .ob-r')],B,cumB,false);
+  const mid=el.querySelector('.ob-mid');if(A.length&&B.length){mid.children[0].textContent=px((A[0][0]+B[0][0])/2);mid.children[1].textContent='spread '+((A[0][0]-B[0][0])/B[0][0]*100).toFixed(3)+'%'}}
+$$('.ob-tabs button').forEach(b=>b.onclick=()=>{OBTAB=b.dataset.ob;$$('.ob-tabs button').forEach(x=>x.classList.toggle('on',x===b));const e=$('#obBody');if(e)e.dataset.mode='';renderSide(true)});
+new ResizeObserver(()=>renderSide(true)).observe($('#obBody'));
 /* the real TradingView chart (Advanced Chart widget, HYPERLIQUID:HYPEUSDC.P); falls back to Lightweight Charts if it can't load */
 let USE_LWC=false;
 function tvWidget(){if(tvWidget.done)return;tvWidget.done=1;const box=$('#tvw');
