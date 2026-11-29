@@ -654,6 +654,16 @@ body:not(.lwc) .tfrow{display:none}body:not(.lwc) #chart,body:not(.lwc) #chOv,bo
 @keyframes obfl{from{background:var(--fc)}to{background:transparent}}
 .ob-tr{max-height:100%;overflow:hidden}
 .ob-live b{font-weight:400;font-variant-numeric:tabular-nums}
+
+/* scrollbars: thin, teal, on a transparent track */
+*{scrollbar-width:thin;scrollbar-color:rgba(151,224,236,.32) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(151,224,236,.28);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:rgba(151,224,236,.55);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+#tvw{cursor:auto}html.cur #tvw,html.cur #tvw *{cursor:auto!important}
 @media(prefers-reduced-motion:reduce){.say .w,.chip,.pill,.dcard.new,.sky .haze{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1005,6 +1015,10 @@ const dot=$('#dot');
 if(matchMedia('(pointer:fine)').matches){document.documentElement.classList.add('cur');let tx=-50,ty=-50,x=-50,y=-50;
  addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;dot.classList.add('on');dot.classList.toggle('big',!!e.target.closest('a,button,input[type=range],tr.click,label,th[data-k],.pt-logo .pc'))});
  document.addEventListener('pointerleave',()=>dot.classList.remove('on'));
+ /* the TradingView chart is an iframe: the page stops getting mouse events there, so hide the dot instead of leaving it frozen */
+ const hideDot=()=>{dot.classList.remove('on','big','down')};
+ document.addEventListener('pointerout',e=>{if(!e.relatedTarget||e.relatedTarget.tagName==='IFRAME')hideDot()});
+ addEventListener('blur',hideDot);document.addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME'||e.target.closest('#tvw'))hideDot()});
  addEventListener('pointerdown',()=>dot.classList.add('down'));addEventListener('pointerup',()=>dot.classList.remove('down'));
  const loop=()=>{x+=(tx-x)*(RM?1:.35);y+=(ty-y)*(RM?1:.35);dot.style.translate=`${x}px ${y}px`;requestAnimationFrame(loop)};loop()}
 
