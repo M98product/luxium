@@ -372,6 +372,37 @@ nav a.on:after{display:none}
 @media(max-width:900px){.hx-in{grid-template-columns:minmax(0,1fr)}.hx-card{transform:none}.steps3,.sb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hx-chip.c1{left:6px}.hx-chip.c2{right:6px}.hx:after{background:linear-gradient(180deg,rgba(7,26,29,.75),rgba(7,26,29,.85) 60%,var(--bg))}}
 @media(max-width:600px){.hx{min-height:auto;padding-top:40px}.steps3,.sb{grid-template-columns:minmax(0,1fr)}.hx-line{white-space:normal}.hx-scroll{display:none}.hx-price b{font-size:44px}}
 @media(prefers-reduced-motion:reduce){.ch{transform:none;opacity:1}#intro{display:none}.hx-card{transform:none}}
+
+/* ===== scroll fly-through hero ===== */
+.fly{position:relative;height:460vh;border-bottom:1px solid var(--hair)}
+.fly-stage{position:sticky;top:84px;height:calc(100vh - 84px);overflow:hidden;perspective:1000px;perspective-origin:50% 50%;background:radial-gradient(80% 70% at 50% 45%,#0d2c32 0%,var(--bg) 70%)}
+.fly-stage #ascii{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.fly-world{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.fl{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,opacity}
+.fly-front{width:min(1100px,92vw);text-align:center;display:grid;justify-items:center}
+.fly-front .hx-h1{font-size:clamp(54px,8.6vw,140px);text-shadow:0 2px 30px rgba(7,26,29,.6)}
+.fly-front .hx-lede{margin:0 auto 30px}
+.cloud{width:calc(900px*var(--s));height:calc(420px*var(--s));pointer-events:none;filter:blur(14px);
+  background:radial-gradient(closest-side at 30% 62%,rgba(237,244,245,.95),rgba(237,244,245,0)),radial-gradient(closest-side at 52% 44%,rgba(221,236,238,.95),rgba(221,236,238,0)),radial-gradient(closest-side at 72% 60%,rgba(200,225,230,.9),rgba(200,225,230,0)),radial-gradient(closest-side at 50% 78%,rgba(120,170,182,.55),rgba(120,170,182,0))}
+.fly-sign{text-align:center;display:grid;gap:6px}.fly-sign b{font-family:var(--serif);font-size:120px;font-weight:600;color:#ddecee;white-space:nowrap}
+.wall{font-family:var(--serif);font-weight:600;font-size:min(30vh,300px);line-height:1;white-space:nowrap;color:var(--paper);letter-spacing:-.02em}
+.wall.o{color:transparent;-webkit-text-stroke:2px #ddecee}
+.fly-frame{width:min(1180px,94vw);height:calc(100vh - 84px - 40px);border:14px solid #e9dfcc;box-shadow:0 0 0 1px rgba(0,0,0,.3),inset 0 0 0 1px rgba(0,0,0,.25),0 3rem 6rem rgba(0,0,0,.5);background:radial-gradient(90% 80% at 50% 40%,#0f3239,#071a1d);display:grid;align-content:center;justify-items:center;gap:22px;padding:30px}
+.fly-exp{font-family:var(--serif);font-size:clamp(20px,2.4vw,34px);letter-spacing:.35em;color:#ddecee;text-transform:uppercase}
+.fly-frame-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:40px;align-items:center;width:100%;max-width:1000px}
+.fly-frame .hx-card{transform:none}
+.fly-side{display:grid;gap:28px}.fly-side .hx-live{margin:0;border:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.fly-side .hx-live b{font-family:var(--serif);font-size:34px;font-weight:600}
+.fly-prog{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--hair);z-index:5}.fly-prog i{position:absolute;inset:0;background:#3b96ac;transform-origin:left;transform:scaleX(0)}
+.fly .hx-scroll{z-index:6}
+.fly .hx-orb{z-index:0}
+@media(max-width:900px){.fly-frame-in{grid-template-columns:minmax(0,1fr)}.fly-side{display:none}.fly-frame{border-width:8px;padding:16px}.wall{font-size:22vh}.fly-sign b{font-size:72px}}
+/* no motion: a plain stacked hero */
+.fly.flat{height:auto}.fly.flat .fly-stage{position:relative;top:0;height:auto;perspective:none;padding:60px 16px}
+.fly.flat .fly-world{position:relative;transform:none!important;display:grid;gap:50px;justify-items:center}
+.fly.flat .fl{position:relative;left:auto;top:auto;transform:none!important;opacity:1!important}
+.fly.flat .cloud,.fly.flat .wall,.fly.flat .fly-sign,.fly.flat .fly-prog,.fly.flat .hx-scroll{display:none}
+.fly.flat .fly-frame{height:auto}
 </style>
 </head>
 <body>
@@ -400,38 +431,65 @@ nav a.on:after{display:none}
 
 <main>
 <div class="view" id="v-home">
-  <section class="hx" id="hero">
+  <section class="fly" id="hero">
+  <div class="fly-stage" id="flyStage">
     <canvas id="ascii" aria-hidden="true"></canvas>
     <div class="hx-orb" id="orb" aria-hidden="true"></div>
-    <div class="hx-grid" aria-hidden="true"></div>
-    <div class="hx-in">
-      <div class="hx-copy">
+    <div class="fly-world" id="world">
+      <div class="fl fly-front" data-z="0">
         <span class="lbl live hx-tag e-lift" style="animation-delay:.1s"><span class="pdot"></span>HYPE-PERP · live on Hyperliquid</span>
         <h1 class="hx-h1" aria-label="Trade the perps you mean."><span class="hx-line" data-split>Trade the perps</span><span class="hx-line" data-split>you <em>mean.</em></span></h1>
-        <p class="hx-lede e-lift" style="animation-delay:1.05s">A conviction market for HYPE. Open a real Hyperliquid perp, lock how long you'll hold it, and let an AI desk read the market beside your chart.</p>
-        <div class="cta e-set" style="animation-delay:1.2s"><a class="btn solid hx-go" href="#terminal">Open terminal <span aria-hidden="true">→</span></a><a class="btn" href="#docs">How it works</a></div>
-        <div class="hx-live e-set" style="animation-delay:1.35s">
-          <div><span class="lbl">HYPE</span><b class="num" id="hxPx">…</b></div>
-          <div><span class="lbl">24h</span><b class="num" id="hxCh">…</b></div>
-          <div><span class="lbl">Funding 1h</span><b class="num" id="hxF">…</b></div>
-          <div class="hide-s"><span class="lbl">Open interest</span><b class="num" id="hxOi">…</b></div>
-        </div>
+        <p class="hx-lede e-lift" style="animation-delay:1.05s">A conviction market for HYPE. Real Hyperliquid perps, a lock on every position, and an AI desk beside your chart.</p>
+        <div class="cta e-set" style="animation-delay:1.2s;justify-content:center"><a class="btn solid hx-go" href="#terminal">Open terminal <span aria-hidden="true">→</span></a><a class="btn" href="#docs">How it works</a></div>
       </div>
-      <div class="hx-stage e-set" style="animation-delay:.7s">
-        <div class="hx-card" id="hxCard">
-          <div class="hx-ch"><span class="lbl">HYPE-PERP</span><span class="lbl num" id="clock"></span></div>
-          <div class="hx-price"><b class="num" id="hxBig">…</b><span class="num" id="hxBigCh"></span></div>
-          <div class="hx-spark"><canvas id="spark"></canvas></div>
-          <div class="hx-ai"><span class="lbl who">Verblyx AI</span><div id="hxAi"></div></div>
-          <div class="hx-side"><span class="on">Long · up</span><span>Short · down</span></div>
-          <div class="hx-foot"><span class="lbl">Lock 7d · score 221.1</span><span class="lbl">Floor ✓</span></div>
-          <div class="hx-sheen" aria-hidden="true"></div>
+      <div class="fl cloud" data-z="-320" style="--x:-46vw;--y:-6vh;--s:1.25"></div>
+      <div class="fl cloud" data-z="-520" style="--x:40vw;--y:12vh;--s:1.4"></div>
+      <div class="fl cloud" data-z="-760" style="--x:-30vw;--y:22vh;--s:1.1"></div>
+      <div class="fl cloud" data-z="-980" style="--x:26vw;--y:-20vh;--s:1.3"></div>
+      <div class="fl cloud" data-z="-1250" style="--x:-12vw;--y:-26vh;--s:1.2"></div>
+      <div class="fl cloud" data-z="-1500" style="--x:38vw;--y:24vh;--s:1.5"></div>
+      <div class="fl cloud" data-z="-1750" style="--x:-40vw;--y:4vh;--s:1.4"></div>
+      <div class="fl cloud" data-z="-2050" style="--x:6vw;--y:30vh;--s:1.2"></div>
+      <div class="fl fly-sign" data-z="-2300"><span class="lbl">Scroll to enter</span><b>the desk</b></div>
+      <div class="fl wall l" data-z="-2900">CONVICTION</div>
+      <div class="fl wall r" data-z="-3150">HARD FLOOR</div>
+      <div class="fl wall t" data-z="-3350">LOCK · HOLD</div>
+      <div class="fl wall b" data-z="-3500">HYPERLIQUID</div>
+      <div class="fl wall l o" data-z="-3900">LONG</div>
+      <div class="fl wall r o" data-z="-4100">SHORT</div>
+      <div class="fl wall t o" data-z="-4350">AI DESK</div>
+      <div class="fl wall b" data-z="-4500">MEAN IT</div>
+      <div class="fl wall l" data-z="-4900">HYPE</div>
+      <div class="fl wall r" data-z="-5050">PERPS</div>
+      <div class="fl fly-frame" data-z="-6000">
+        <span class="lbl fly-exp">E n t e r &nbsp; t h e &nbsp; d e s k</span>
+        <div class="fly-frame-in">
+          <div class="hx-card" id="hxCard">
+            <div class="hx-ch"><span class="lbl">HYPE-PERP</span><span class="lbl num" id="clock"></span></div>
+            <div class="hx-price"><b class="num" id="hxBig">…</b><span class="num" id="hxBigCh"></span></div>
+            <div class="hx-spark"><canvas id="spark"></canvas></div>
+            <div class="hx-ai"><span class="lbl who">Verblyx AI</span><div id="hxAi"></div></div>
+            <div class="hx-side"><span class="on">Long · up</span><span>Short · down</span></div>
+            <div class="hx-foot"><span class="lbl">Lock 7d · score 221.1</span><span class="lbl">Floor ✓</span></div>
+            <div class="hx-sheen" aria-hidden="true"></div>
+          </div>
+          <div class="fly-side">
+            <div class="hx-live">
+              <div><span class="lbl">HYPE</span><b class="num" id="hxPx">…</b></div>
+              <div><span class="lbl">24h</span><b class="num" id="hxCh">…</b></div>
+              <div><span class="lbl">Funding 1h</span><b class="num" id="hxF">…</b></div>
+              <div><span class="lbl">Open interest</span><b class="num" id="hxOi">…</b></div>
+            </div>
+            <a class="btn solid hx-go" href="#terminal">Trade HYPE <span aria-hidden="true">→</span></a>
+          </div>
         </div>
-        <div class="hx-chip c1">Hard floor</div><div class="hx-chip c2">Lock 1–30 days</div><div class="hx-chip c3">AI desk</div>
       </div>
     </div>
-    <a class="hx-scroll" href="#home" data-scrollto="how" aria-label="Scroll down"><span class="lbl">Scroll</span><i></i></a>
-  </section>
+    <div class="fly-prog" aria-hidden="true"><i id="flyBar"></i></div>
+    <a class="hx-scroll" href="#home" data-scrollto="how" aria-label="Skip to how it works"><span class="lbl">Scroll</span><i></i></a>
+  </div>
+</section>
+
 
   <div class="mq" aria-hidden="true"><div class="mq-in"><span>Real orders on Hyperliquid</span><b>✦</b><span>Hard floor on every position</span><b>✦</b><span>Lock your conviction 1–30 days</span><b>✦</b><span>AI desk beside your chart</span><b>✦</b><span>Folders pay. Holders get paid.</span><b>✦</b><span>Real orders on Hyperliquid</span><b>✦</b><span>Hard floor on every position</span><b>✦</b><span>Lock your conviction 1–30 days</span><b>✦</b><span>AI desk beside your chart</span><b>✦</b><span>Folders pay. Holders get paid.</span><b>✦</b></div></div>
 
@@ -1026,6 +1084,42 @@ const aio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting||!aq)
 const acEl=$('#aichat');if(acEl)aio.observe(acEl);
 // curve draws itself when visible
 const cfig=$('#curve')&&$('#curve').closest('.fig');
+}
+
+/* ---------- scroll fly-through: the camera moves forward as the page scrolls ---------- */
+{
+const sec=$('#hero'),stage=$('#flyStage'),world=$('#world'),bar=$('#flyBar');
+if(sec&&world){
+  const layers=[...world.querySelectorAll('.fl')].map(el=>({el,z:+el.dataset.z,kind:el.classList.contains('wall')?(['l','r','t','b'].find(c=>el.classList.contains(c))):el.classList.contains('cloud')?'cloud':'flat'}));
+  const END=6000; // camera travel: the frame (z=-6000) arrives at the screen plane
+  if(RM){sec.classList.add('flat')}
+  else{
+    let last=-1;
+    const frame=()=>{requestAnimationFrame(frame);if(VIEW!=='home')return;
+      const r=sec.getBoundingClientRect(),run=sec.offsetHeight-stage.offsetHeight,p=Math.min(1,Math.max(0,-r.top/run));
+      if(Math.abs(p-last)<.0005&&last>=0)return;last=p;
+      const e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2,cam=e*END,W=stage.clientWidth,H=stage.clientHeight;
+      bar.style.transform=`scaleX(${p})`;
+      layers.forEach(L=>{const d=L.z+cam; // distance from the screen plane (positive = towards the viewer)
+        let t='translate(-50%,-50%) ';
+        if(L.kind==='cloud')t+=`translate3d(var(--x),var(--y),${d}px)`;
+        else if(L.kind==='l')t+=`translate3d(${-W/2}px,0,${d}px) rotateY(90deg)`;
+        else if(L.kind==='r')t+=`translate3d(${W/2}px,0,${d}px) rotateY(-90deg)`;
+        else if(L.kind==='t')t+=`translate3d(0,${-H/2}px,${d}px) rotateX(-90deg)`;
+        else if(L.kind==='b')t+=`translate3d(0,${H/2}px,${d}px) rotateX(90deg)`;
+        else t+=`translate3d(0,0,${Math.min(d,0)===d?d:d}px)`;
+        // fog far away, fade out just before the camera passes through
+        const far=Math.min(1,Math.max(0,(d+4200)/2200)),near=L.kind==='flat'&&L.z!==-6000?Math.max(0,1-Math.max(0,d)/260):Math.max(0,1-Math.max(0,d-300)/500);
+        let o=L.z===-6000?Math.min(1,Math.max(0,(d+3800)/2600)):far*near;
+        // clouds and the sign only appear once the visitor starts scrolling, so the first screen stays clean
+        if(L.kind==='cloud'||L.el.classList.contains('fly-sign'))o*=Math.min(1,Math.max(0,(p-.02)/.08));
+        L.el.style.transform=t;L.el.style.opacity=o.toFixed(3);L.el.style.visibility=o<.01||d>900?'hidden':'visible';
+        L.el.style.pointerEvents=o>.6?'':'none'});
+      const sc=$('.fly .hx-scroll');if(sc)sc.style.opacity=Math.max(0,1-p*8)};
+    requestAnimationFrame(frame);
+    addEventListener('resize',()=>{last=-1});
+  }
+}
 }
 
 /* ---------- boot ---------- */
