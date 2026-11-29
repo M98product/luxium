@@ -35,7 +35,7 @@ button,input{font:inherit;color:inherit}
 @keyframes grain-flicker{0%{transform:translate(0)}33%{transform:translate(-1.2%,.8%)}66%{transform:translate(.9%,-1%)}to{transform:translate(0)}}
 /* cursor */
 @media(pointer:fine){html.cur,html.cur *{cursor:none!important}}
-#dot{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--paper);pointer-events:none;z-index:9999;opacity:0;transition:width .2s,height .2s,margin .2s,opacity .2s,background .2s;box-shadow:0 0 0 1px rgba(7,26,29,.35)}
+#dot{position:fixed;left:0;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--paper);pointer-events:none;z-index:9999;opacity:0;will-change:translate;transition:width .2s,height .2s,margin .2s,opacity .15s,background .2s;box-shadow:0 0 0 1px rgba(7,26,29,.35)}
 #dot.on{opacity:1}#dot.big{width:26px;height:26px;margin:-13px 0 0 -13px;background:rgba(244,230,207,.22);box-shadow:0 0 0 1px var(--paper)}
 #dot.down{transform:scale(.7)}
 /* header */
@@ -1024,15 +1024,26 @@ async function loadCandles(){const id=++candleReq,coin=st.m,tf=st.tf,now=Date.no
 {const c=document.createElement('canvas');c.width=c.height=180;const g=c.getContext('2d'),d=g.createImageData(180,180);
  for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);$('#grain').style.backgroundImage=`url(${c.toDataURL()})`}
 const dot=$('#dot');
-if(matchMedia('(pointer:fine)').matches){document.documentElement.classList.add('cur');let tx=-50,ty=-50,x=-50,y=-50;
- addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;dot.classList.add('on');dot.classList.toggle('big',!!e.target.closest('a,button,input[type=range],tr.click,label,th[data-k],.pt-logo .pc'))});
- document.addEventListener('pointerleave',()=>dot.classList.remove('on'));
- /* the TradingView chart is an iframe: the page stops getting mouse events there, so hide the dot instead of leaving it frozen */
+if(matchMedia('(pointer:fine)').matches){document.documentElement.classList.add('cur');
+ /* the dot sits exactly on the mouse (no lag). It hides on scrollbars, while a scrollbar is dragged, and over the TradingView iframe, then comes back */
+ let drag=false,lastIn=0;
  const hideDot=()=>{dot.classList.remove('on','big','down')};
+ const onBar=e=>{const el=e.target;if(!(el instanceof Element))return false;
+   if(el===document.documentElement||el===document.body)return e.clientX>=document.documentElement.clientWidth||e.clientY>=document.documentElement.clientHeight;
+   const r=el.getBoundingClientRect(),cs=getComputedStyle(el);
+   const vy=el.scrollHeight>el.clientHeight&&/(auto|scroll)/.test(cs.overflowY),vx=el.scrollWidth>el.clientWidth&&/(auto|scroll)/.test(cs.overflowX);
+   return (vy&&e.clientX>=r.left+el.clientLeft+el.clientWidth)||(vx&&e.clientY>=r.top+el.clientTop+el.clientHeight)};
+ addEventListener('pointermove',e=>{lastIn=performance.now();dot.style.translate=`${e.clientX}px ${e.clientY}px`;
+   if(drag||e.target.tagName==='IFRAME'||onBar(e)){hideDot();return}
+   dot.classList.add('on');dot.classList.toggle('big',!!e.target.closest('a,button,input[type=range],tr.click,label,th[data-k],.pt-logo .pc,.wl'))},{passive:true});
+ addEventListener('pointerdown',e=>{if(onBar(e)){drag=true;hideDot()}else dot.classList.add('down')},true);
+ addEventListener('pointerup',()=>{drag=false;dot.classList.remove('down')},true);
+ document.addEventListener('pointerleave',hideDot);
  document.addEventListener('pointerout',e=>{if(!e.relatedTarget||e.relatedTarget.tagName==='IFRAME')hideDot()});
- addEventListener('blur',hideDot);document.addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME'||e.target.closest('#tvw'))hideDot()});
- addEventListener('pointerdown',()=>dot.classList.add('down'));addEventListener('pointerup',()=>dot.classList.remove('down'));
- const loop=()=>{x+=(tx-x)*(RM?1:.35);y+=(ty-y)*(RM?1:.35);dot.style.translate=`${x}px ${y}px`;requestAnimationFrame(loop)};loop()}
+ document.addEventListener('pointerover',e=>{if(e.target.tagName==='IFRAME')hideDot()});
+ addEventListener('blur',hideDot);
+ /* safety net: if the mouse went into an iframe without an event, hide the dot */
+ setInterval(()=>{if(!dot.classList.contains('on'))return;if(performance.now()-lastIn>250){const r=dot.getBoundingClientRect(),el=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(el&&(el.tagName==='IFRAME'||el.closest('#tvw')))hideDot()}},200)}
 
 /* ---------- routing ---------- */
 const views=['home','terminal','docs'];let VIEW='home';
