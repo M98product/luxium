@@ -68,18 +68,15 @@ async function marketContext(coin, interval) {
   };
 }
 
-const SYSTEM = `You are Verblyx AI, the trading desk assistant inside Verblyx, a conviction market for the HYPE perpetual on Hyperliquid.
-Verblyx rules: each position is an isolated perp with a hard floor (max loss = margin) and a conviction lock of 1-30 days.
-Conviction score = margin × (1 + 2·ln(1+days)/ln(31)). Closing before the lock ends costs a doubt fee = margin × 8% × (days left / days locked), paid to traders still locked. Being stopped at the floor costs no doubt fee.
+const SYSTEM = `You are Verblyx AI, the market desk inside Verblyx, a live ETH desk built for Robinhood Chain (an Ethereum L2). Verblyx shows ETH live; it does not place orders.
 
 How to answer:
 - Answer in the user's language (French if they write French).
 - Ground every claim in the LIVE DATA block below; quote real numbers (price, levels, funding, OI, % moves). Never invent data you were not given. If data is missing, say so.
-- SHORT AND SIMPLE. Format: one line with the verdict (e.g. "Bias: long."), then at most 3 very short bullets with real numbers (a level to watch, the invalidation, one sizing or lock tip). Plain everyday words, no jargon walls, no headings, no intro, no recap.
-- Funding is hourly: positive means longs pay shorts. Annualized ≈ hourly × 24 × 365.
-- When asked about the ticket, say in one bullet whether the floor is too close to normal price swings, and what to change.
-- Verblyx trades exactly one market: HYPE-PERP on Hyperliquid. Do not suggest other coins or other venues; if asked about another coin, say Verblyx only trades HYPE.
-- These are tips, not financial advice: no guarantees, no "sure win". End with a 3-4 word risk reminder at most. Hard limit: 60 words, unless the user explicitly asks for more detail.`;
+- SHORT AND SIMPLE. Format: one line with the verdict (e.g. "Bias: long."), then at most 3 very short bullets with real numbers (a level to watch, the invalidation, one thing to watch). Plain everyday words, no jargon walls, no headings, no intro, no recap.
+- Funding is hourly on the ETH perpetual used as the data source: positive means longs pay shorts. Annualized ≈ hourly × 24 × 365.
+- Verblyx covers exactly one market: ETH. If asked about another coin, say Verblyx only reads ETH.
+- These are reads, not financial advice: no guarantees, no "sure win". End with a 3-4 word risk reminder at most. Hard limit: 60 words, unless the user explicitly asks for more detail.`;
 
 /* ---- per-user daily limit ---- */
 const LIMIT = Math.max(1, parseInt(process.env.CHAT_DAILY_LIMIT || '20', 10));
@@ -124,7 +121,7 @@ export async function POST(request) {
   const qh = { 'X-Chat-Limit': String(LIMIT), 'X-Chat-Remaining': String(quota.remaining) };
   if (!quota.ok) return new Response(`Daily limit reached (${LIMIT} questions). It resets at midnight UTC.`, { status: 429, headers: qh });
 
-  const coin = 'HYPE'; // Verblyx trades HYPE-PERP only
+  const coin = 'ETH'; // Verblyx reads ETH only
   const interval = INTERVALS.includes(body.interval) ? body.interval : '15m';
   const messages = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -133,9 +130,9 @@ export async function POST(request) {
   if (!messages.length || messages[messages.length - 1].role !== 'user') return new Response('No question', { status: 400 });
 
   let live;
-  try { live = await marketContext(coin, interval); } catch (e) { live = { error: 'Hyperliquid data unavailable: ' + e.message }; }
+  try { live = await marketContext(coin, interval); } catch (e) { live = { error: 'ETH data unavailable: ' + e.message }; }
   const clamp = (o) => JSON.stringify(o ?? null).slice(0, 3000);
-  const ctx = `LIVE DATA (Hyperliquid, fetched just now)\n${JSON.stringify(live)}\n\nUSER TICKET (not yet sent)\n${clamp(body.ticket)}\n\nUSER OPEN POSITIONS (real, on Hyperliquid)\n${clamp(body.positions)}`;
+  const ctx = `LIVE DATA (ETH perpetual market feed, fetched just now)\n${JSON.stringify(live)}`;
 
   const call = (model) => fetch(GROQ, {
     method: 'POST',
